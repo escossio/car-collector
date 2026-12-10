@@ -70,6 +70,68 @@ A primeira saída útil para o painel deve responder o que mudou, em que condiç
 - Pode-se revisar o rótulo após um diagnóstico ou reparo sem reescrever as medições.
 - O registro público contém método e conclusões agregadas. Dados brutos, localização, horários de circulação e identificadores permanecem fora do Git.
 
+## Decisões da ECU e mudanças após abastecimento
+
+**Hipótese de pesquisa · 10 de dezembro de 2026.** Para uma configuração específica de veículo, é possível explicar parte das respostas da central combinando a estratégia documentada, as condições atuais, o histórico recente e os ajustes que a ECU aprendeu. A questão é saber se uma variação persiste depois da adaptação esperada e sob quais condições ela volta a ocorrer.
+
+### Identificação e alcance de uma regra
+
+O catálogo de regras deve distinguir mercado, ano-modelo, motor, combustível, transmissão, família OBD e identificação da calibração (CALID). Vincular cada regra à publicação, revisão, seção e aplicabilidade. Manter a identificação individual do veículo em ambiente privado. Preservar a versão anterior do perfil ao registrar uma mudança de software.
+
+Separar a ação de controle (por exemplo, corrigir a mistura) do teste de diagnóstico (avaliar se uma condição caracteriza falha) e da decisão de avisar o condutor. Para cada monitor, documentar o que for conhecido.
+
+| Pergunta | Evidência a buscar |
+| --- | --- |
+| O que habilita ou suspende o teste? | Temperatura, carga, rotação, estado de controle da mistura, aprendizagem ou outras condições previstas na fonte. |
+| O que a ECU mede e em qual intervalo? | Sinal interno, valor de referência, tolerância, persistência, revoluções ou ciclos de condução. |
+| O que conseguimos observar? | Sinal disponível no veículo, frequência, unidade, valor efetivo ou substituído, cobertura no aplicativo e no coletor. |
+| Qual foi o resultado? | Resultado do monitor, código pendente ou confirmado, quadro instantâneo da ECU e indicação da luz, cada um com origem independente. |
+| Qual é o grau de confirmação? | Regra documentada para a aplicação, referência de outra versão, inferência observacional ou informação indisponível. |
+
+Tratar separadamente as condições aparentemente atendidas, a execução comprovada do teste e o resultado efetivamente recebido. Um indicador de prontidão não demonstra que o monitor esteve ativo em cada instante do retrato. Se faltar evidência, mostrar estado desconhecido. Não transformar silêncio do aplicativo em aprovação da ECU.
+
+### Referências para a pesquisa
+
+- [Ibama, IN 24/2009, art. 8º e Anexo V](https://www.ibama.gov.br/sophia/cnia/legislacao/IBAMA/IN0024-310809.PDF#page=4). O modelo da época para certificação OBDBr-2 relaciona família, calibração, princípios de detecção, serviços, parâmetros, testes e critérios de diagnóstico. A tabela preenchida na norma é exemplificativa. A ficha específica da calibração do Versa flex brasileiro ainda precisa ser localizada.
+- [Anexo II, item 2.3.7](https://www.ibama.gov.br/sophia/cnia/legislacao/IBAMA/IN0024-310809.PDF#page=2). A norma admitia interrupção temporária de diagnósticos durante o reconhecimento do combustível, inclusive falha de combustão, sondas e catalisador. Confirmar a estratégia de cada aplicação antes de atribuir uma inibição ao veículo.
+- [Nissan Brasil, Versa 2013, seção 9-3](https://www.nissan.com.br/content/dam/Nissan/br/manuais/Versa/2013/MP_Versa_-_web_sbsre6a87c1940eb778e4dcea121c513eea33f7610496ef4175a.pdf#page=226). Há adaptação quando muda a proporção de etanol e gasolina. A orientação de distância no manual do proprietário não fornece um instante exato de fim de aprendizagem para o algoritmo.
+- [Ford, operação do OBD de 2012, p. 63](https://www.fordservicecontent.com/ford_content/catalog/motorcraft/OBDSM1202.pdf#page=63). Exemplo de estratégia flex que distingue abastecimento, consumo do combustível remanescente na linha e aprendizagem. O documento explica como o controlador usa a correção de curto prazo em malha fechada e suspende temporariamente algumas funções. Aplicabilidade restrita à estratégia descrita.
+- [GM, matriz de aplicação de 2012](https://gsi.ext.gm.com/gmspo/mode6/pdf/2012/2012_OBD_GROUP_SUMMARY.pdf) e [diagnóstico do grupo 02](https://gsi.ext.gm.com/gmspo/mode6/pdf/2012/12OBDG02%20Engine%20Diagnostics.pdf#page=168). Exemplos de seleção da documentação por conjunto mecânico e tabelas de monitoramento dependentes de rotação e carga.
+- [Nissan, Versa Sedan 2017, EC-91](https://www.nissan-techinfo.com/refgh0v/gom/SM17SM0N17X0/EC.pdf#page=91) e [EC-221](https://www.nissan-techinfo.com/refgh0v/gom/SM17SM0N17X0/EC.pdf#page=221). A documentação descreve contagens de falha de combustão e janelas em revoluções do virabrequim. Verificar por leitura os testes realmente suportados no Serviço 06 da aplicação brasileira. Não importar contadores, janelas ou limites de outro ano.
+- [ANP, esclarecimentos sobre qualidade dos combustíveis](https://www.gov.br/anp/pt-br/canais_atendimento/imprensa/anp-esclarece). Alguns desvios exigem análise de amostra em laboratório. Telemetria do motor por si só não identifica contaminantes ou atribui responsabilidade a um estabelecimento.
+
+**Como procurar a ficha brasileira.** Consultar a documentação da montadora para a aplicação exata ou solicitar ao [SIC do Ibama](https://www.gov.br/ibama/pt-br/acesso-a-informacao/servico-de-informacao-ao-cidadao-sic/como-fazer-um-pedido-de-acesso-a-informacao) as partes de acesso público da documentação de certificação. Texto sugerido, sem identificação pessoal ou veicular individual, para completar em canal privado.
+
+> Solicito a identificação da família OBD e, se disponíveis, as partes públicas do Anexo V da IN Ibama 24/2009 relativas ao Nissan Versa 1.6 flex, motor HR16DE, na configuração de ano-modelo, transmissão e calibração indicada no pedido. Tenho interesse nos itens 4 a 6, em especial nas condições de habilitação e suspensão da detecção de falhas de combustão após abastecimento, nos resultados por cilindro e nos identificadores dos testes suportados. Se houver restrição parcial, solicito o conteúdo acessível ou indicação de publicação equivalente.
+
+### Avaliação após abastecimento
+
+1. **Marcar o evento.** Registrar horário ou intervalo de incerteza, fonte, tipo e volume adicionado, combustível anterior e saldo estimado quando conhecidos. Diferenciar comprovante, declaração do condutor e inferência por nível. Uma parada no posto, sozinha, não confirma abastecimento.
+2. **Estabelecer a situação anterior.** Verificar se o sintoma já existia e se estava se agravando. Selecionar retratos comparáveis com os mesmos sinais válidos, motor aquecido em condições equivalentes, carga, marcha, acessórios e regime de mistura compatíveis. Marcar manutenção, reinício da ECU, limpeza de códigos e troca de sensores.
+3. **Preservar a transição.** Diferenciar o instante da compra, a possível chegada da nova mistura ao motor e a estabilização observada. Usar evidência independente de aprendizagem quando existir. Se não existir, registrar incerteza. Uma janela com a luz piscando ou sinais de risco mantém sua prioridade de segurança durante qualquer adaptação.
+4. **Comparar o período posterior.** Acompanhar a mudança na relação entre ar, rotação e borboleta. Em separado, examinar a correção de mistura em regimes adequados e, quando suportadas, as contagens por cilindro. Evitar combinar contagens cumulativas de ciclos distintos como se fossem eventos novos. Procurar persistência em outros usos, reversão e mudanças equivalentes após abastecimentos anteriores.
+5. **Usar contraexemplos.** Comparar também paradas e novas partidas sem abastecimento, trocas legítimas de composição do combustível e trechos equivalentes anteriores ao incidente. Um desvio concentrado em um cilindro que já falhava favorece investigar a sensibilidade local. Um desvio em vários cilindros abre hipóteses compartilhadas. Ambos são indícios sujeitos a outras explicações.
+
+Uma saída como a seguinte exigiria medições e uma contagem das comparações que a sustentam.
+
+> Mudança persistente observada após abastecimento em condições semelhantes de uso. A correção de mistura mudou e a irregularidade aumentou. A fase de adaptação não foi confirmada. A causa permanece em investigação.
+
+Se faltar cobertura para sustentar a mudança, informar quais sinais faltam e limitar a conclusão. Nas duas coletas examinadas, o estado da malha, o nível do tanque e o teor de etanol não apareceram nos parâmetros padronizados verificados. A falta de um campo no envio não determina o suporte da ECU.
+
+### Medida de antecedência
+
+Conservar o retrato de 30 segundos e os resultados internos da ECU em trilhas distintas. Guardar o quadro instantâneo de parâmetros da ECU (freeze frame) antes de limpar códigos, se disponível. Uma amostra do aplicativo próxima ao aviso tem outra origem. Uma leitura de RPM por segundo não contém os intervalos de tempo entre dentes do virabrequim.
+
+Avaliar separadamente a detecção de mudança no comportamento, a antecipação de um aviso e a previsão de defeito posteriormente confirmado. Para alegar antecedência, comparar apenas dados já disponíveis no instante da análise com eventos futuros, medir o atraso de aquisição e de transporte e validar em outras viagens. Dividir treino e avaliação por viagem e abastecimento. Não contar dezenas de retratos sobrepostos de um tanque como dezenas de abastecimentos independentes.
+
+### Verificações para o protótipo
+
+- Uma fonte de outro mercado ou ano não habilita automaticamente uma regra da ECU local.
+- Ausência de aviso com monitor desconhecido não recebe o rótulo de aprovação.
+- Simular mudança de mistura que se estabiliza, desvio persistente, sintoma anterior e perda de sinal. As quatro respostas devem ser distinguíveis.
+- Retirar o marcador de abastecimento deve preservar as medições e a detecção de uma mudança física. A associação temporal com o abastecimento deixa de ser justificável.
+- Excluir avisos futuros, resultados posteriores de oficina e contadores relacionados ao próprio código das entradas do teste de antecipação.
+
 ## Continuidade da investigação
 
 Ao registrar cada nova hipótese, incluir observação, contexto conhecido e ausente, explicações concorrentes, teste que poderia refutá-la e resultado. Distinguir alterações de interpretação de alterações de software.
