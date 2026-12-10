@@ -4,9 +4,9 @@ Pesquisa e validação offline em 10 de dezembro de 2026. Complementa a [auditor
 
 ## Resultado e estado de implementação
 
-Foram encontradas correspondências documentais para o significado de 25 dos 26 identificadores pendentes na auditoria. Nove desses significados constam diretamente da lista parcial da wiki oficial, sem contar a entrada divergente de combustível. Os demais são identificados em implementações públicas de coletores e, quando possível, corroborados por relações entre os valores já armazenados. Isso não equivale a 25 unidades confirmadas pelo aplicativo instalado.
+Na pesquisa documental inicial, foram encontradas correspondências para o significado de 25 dos 26 identificadores pendentes na auditoria. Nove desses significados constam diretamente da lista parcial da wiki oficial, sem contar a entrada divergente de combustível. Os demais são identificados em implementações públicas de coletores e, quando possível, corroborados por relações entre os valores já armazenados. Isso não equivale a 25 unidades confirmadas pelo aplicativo instalado.
 
-O código ativo ainda possui os 26 campos como pendências de interpretação. Esta rodada acrescenta documentação e verificações em leitura; não altera parser, painel, banco ou serviço. O único identificador ainda sem significado suficientemente estabelecido é k114. Algumas unidades e parâmetros de cálculos permanecem contextuais.
+O código ativo ainda possui os 26 campos como pendências de interpretação. A consulta posterior ao arquivo de configuração do celular identificou todos os 26 na própria instalação, incluindo a definição personalizada de k114. Os resultados e o snapshot dos 70 itens selecionados estão em [Consulta local do catálogo](CATALOGO_LOCAL_TORQUE_2026-12-10.md). As duas rodadas acrescentam documentação e verificações em leitura; não alteram parser, painel, banco ou serviço. Algumas unidades de transporte e parâmetros de cálculos permanecem contextuais.
 
 Não é necessário obter novas medições do carro para continuar a tradução dos registros existentes. Documentação, relações entre séries preservadas e consulta ao catálogo local do Torque são fontes complementares. A consulta pela API no telefone ainda não foi executada.
 
@@ -17,6 +17,7 @@ Não é necessário obter novas medições do carro para continuar a tradução 
 - **R:** estrutura de recebimento em Rickedb/torqueprotracker.
 - **B:** lista de briancline/torque-satellite, declarada pelo projeto como transcrição dos nomes exibidos no Torque.
 - **H:** verificação das relações numéricas no histórico privado, em leitura.
+- **L:** [configuração local do Torque](CATALOGO_LOCAL_TORQUE_2026-12-10.md), consultada posteriormente por ADB. Todos os 26 identificadores da tabela constam dessa configuração; a unidade armazenada não prova automaticamente a unidade do upload histórico.
 
 C, R e B são fontes sobre suas próprias implementações e observações, não especificações oficiais do Torque. Concordância entre tabelas não comprova independência de origem. As verificações H dão suporte adicional, mas não substituem a definição de um PID personalizado.
 
@@ -51,7 +52,7 @@ As unidades da tabela são as documentadas ou inferidas, com ressalvas explícit
 | kff129a | Nível de bateria do dispositivo Android | %; pertence ao coletor/telefone, não à carga do motor nem à bateria do carro | C, R |
 | kff5201 | Consumo médio de longo prazo em milhas por galão | MPG; relação com kff5202 compatível com galão imperial nesta gravação | C, R, B, H |
 | kff5203 | Consumo médio de longo prazo em litros por 100 quilômetros | L/100 km; produto com kff5202 corrobora a escala | C, R, B, H |
-| k114 | Não estabelecido; possível PID personalizado | A hipótese de tensão de sonda não está confirmada; conservar valor e identificador sem nomear automaticamente | Hipótese; ver pendência abaixo |
+| k114 | PID personalizado local: PIDEditor_TESTPID, abreviação O2 Bank 1 Sensor 1 | V; equação A/200 na definição local. Não reaplicar ao upload já convertido nem generalizar a outras instalações | L; definição local confirmada na consulta posterior |
 
 A tabela não demonstra que MAP, pressão de combustível ou outros sinais sem valores recebidos estejam escondidos nesses campos. Não há base para atribuir a eles esses significados.
 
@@ -85,7 +86,7 @@ O campo kff126d tem 531 ocorrências não finitas e 108 números finitos. Isso �
 
 **Unidades de consumo.** W abrevia ff1208 de maneira que pode sugerir litros por quilômetro. Os coletores e a relação numérica indicam litros por 100 quilômetros. A indicação genérica MPG não esclarece o tipo de galão.
 
-**Custo por distância.** C usa uma unidade por km, mas a relação encontrada na instalação favorece milha para kff126e. Nome conhecido e unidade confirmada são estados distintos.
+**Custo por distância.** C usa uma unidade por km, mas a relação encontrada na instalação favorece milha para kff126e. A consulta posterior L também encontrou R$/km na configuração atual. Isso preserva, em vez de encerrar, o conflito entre unidade configurada e interpretação do upload histórico. Nome conhecido, unidade de apresentação e unidade de transporte são questões distintas.
 
 ## Consulta ao catálogo sem depender de uma nova leitura do carro
 
@@ -95,7 +96,7 @@ Isso oferece um caminho para consultar o dicionário presente no Torque instalad
 
 A unidade bruta dos números internos do Torque pode diferir da unidade escolhida para exibição. A consulta deve preservar o identificador completo da API, porque múltiplos displays podem compartilhar um PID. Não aplicar novamente fórmulas de bytes OBD a valores que o Torque já calculou.
 
-Para k114, a wiki também orienta consultar a definição em Settings → Manage extended PIDs. Nome, unidade, equação e comando da definição armazenada podem resolver a pendência. Não é necessário presumir que k114 seja equivalente a kff1214 apenas pela numeração ou faixa de valores.
+Para k114, a wiki também orienta consultar a definição em Settings → Manage extended PIDs. A consulta posterior ao arquivo local resolveu a definição: PIDEditor_TESTPID, abreviação O2 Bank 1 Sensor 1, unidade V, equação A/200. A confirmação tem escopo desta instalação. Ela não comprova que k114 seja equivalente a kff1214 em todas as amostras.
 
 ## Consequências para a próxima implementação
 
@@ -103,7 +104,7 @@ O mapeamento deve registrar a origem do valor, a fonte da interpretação e a co
 
 A política de exposição de dados de localização existente também se aplica a altitude e direção GPS. Adicionar um nome ao catálogo não autoriza divulgar esses valores. Bateria do telefone pertence ao contexto de aquisição. Consumos, custos e estimativas não devem ser tratados como medições físicas independentes no diagnóstico do motor.
 
-A validação do parser pode usar o histórico preservado; não é preciso aguardar o carro sair da oficina. Campos sem unidade inequívoca devem conservar essa incerteza de forma explícita. A integração ainda precisa ser implementada e verificada antes de anunciar que os 25 campos já estão tratados em produção.
+A validação do parser pode usar o histórico preservado; não é preciso aguardar o carro sair da oficina. Campos sem unidade inequívoca devem conservar essa incerteza de forma explícita. A integração ainda precisa ser implementada e verificada antes de anunciar que os 26 campos, agora identificados na configuração local, já estão tratados em produção.
 
 ## Fontes consultadas
 
