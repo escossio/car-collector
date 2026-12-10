@@ -4,7 +4,7 @@ Verificação em 10 de dezembro de 2026. A análise considera o banco de recepç
 
 ## Resultado
 
-A interpretação dos campos recebidos está incompleta. Todos os campos de PID encontrados nas requisições da última sessão foram localizados na estrutura de armazenamento, com as mesmas contagens de ocorrência. Dos 33 campos que surgiram nessa sessão após a ampliação da seleção, sete já produzem métricas interpretadas e 26 permanecem sem nome e unidade confirmados.
+A interpretação dos campos recebidos está incompleta. Todos os campos de PID encontrados nas requisições da última sessão foram localizados na estrutura de armazenamento, com as mesmas contagens de ocorrência. Dos 33 campos que surgiram nessa sessão após a ampliação da seleção, sete já produzem métricas interpretadas e 26 ainda não geram métricas interpretadas no código ativo. O levantamento documental posterior descrito abaixo não modifica esse estado de implementação.
 
 Foram comparadas 2.713 requisições da última sessão com seus registros de PID. A sessão contém 2.710 amostras. A conferência não encontrou campos de PID perdidos entre essas requisições e o índice de valores nem divergência nas ocorrências. Isso valida a persistência do que chegou ao servidor. Não mede eventual perda anterior ao recebimento.
 
@@ -41,7 +41,7 @@ Todos os pendentes aparecem em 639 amostras, exceto kff1269, presente em 559. O 
 
 A existência de um valor numérico não basta para estabelecer seu significado. Os PIDs internos podem representar medidas, dados do telefone, cálculos ou estimativas do Torque. Identificar a origem e a unidade original precede o uso diagnóstico.
 
-O fechamento dessas pendências requer a correspondência da seleção atual do aplicativo com os IDs do upload e suas unidades originais. Ela pode ser obtida dos metadados de uma nova sessão ou de uma inspeção da lista de IDs do próprio aplicativo. Depois de validada, permite interpretar o histórico preservado respeitando a versão e a unidade do produtor. Não é necessário substituir retroativamente valores ausentes.
+O fechamento dessas pendências requer estabelecer o significado dos IDs e suas unidades originais. Além dos metadados do aplicativo, a documentação do autor, implementações públicas verificadas e relações entre as séries históricas podem fornecer essa correspondência, sem depender de uma nova coleta no carro. A pesquisa complementar já encontrou referências para o significado de 25 dos 26 campos; k114 permanece sem identificação segura, e algumas unidades ainda exigem confirmação. O [mapeamento documental dos PIDs](MAPEAMENTO_PIDS_TORQUE.md) registra as fontes, as divergências e as verificações offline. Essa documentação não altera a cobertura do código ativo descrita nesta auditoria. Depois da validação e integração, será possível interpretar o histórico preservado respeitando a versão e a unidade do produtor. Não é necessário substituir retroativamente valores ausentes.
 
 ## Cobertura da última sessão
 
