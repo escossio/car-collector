@@ -137,3 +137,7 @@ Avaliar separadamente a detecção de mudança no comportamento, a antecipação
 Ao registrar cada nova hipótese, incluir observação, contexto conhecido e ausente, explicações concorrentes, teste que poderia refutá-la e resultado. Distinguir alterações de interpretação de alterações de software.
 
 Leitura relacionada — [Anomaly Detection for Vehicle Diagnostics Based on OBD Snapshots With Cause Investigation](https://publikationen.bibliothek.kit.edu/1000190625), IEEE Access, 2026. O estudo explora anomalias em dados OBD e usa anomalias sintéticas na avaliação. A utilidade dos intervalos de 30 segundos e a detecção de falhas reais neste projeto ainda precisam de validação específica.
+
+## Reanálise das correções de combustível
+
+A [reanálise de STFT e LTFT ao redor do aviso P0304](ANALISE_STFT_LTFT_2026-12-10.md) registra as medianas por contexto, a sequência de STFT zero, a ausência do estado de malha e de MAF naquela coleta e a repetição de valores em um trecho posterior. Ela distingue a correção reportada da comprovação de sua causa e não modifica os critérios do painel.
