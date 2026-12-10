@@ -145,3 +145,7 @@ A [reanálise de STFT e LTFT ao redor do aviso P0304](ANALISE_STFT_LTFT_2026-12-
 ## Informação de falha por cilindro
 
 A [investigação do sinal do virabrequim e dos resultados do Mode $06](FALHAS_POR_CILINDRO_E_MODE06.md) prioriza verificar o que a própria ECU disponibiliza sobre cada cilindro. O documento separa sinal bruto, RPM, contagens e contexto; registra identificadores de uma referência Nissan e a necessidade de confirmar suporte no veículo brasileiro. A proposta preserva os retratos de sensores e distingue antecipar um aviso de antecipar a detecção interna da ECU.
+
+## Resultado observado após manutenção
+
+A [proposta de comparação após oficina](COMPARACAO_APOS_MANUTENCAO.md) registra o objetivo de informar ao proprietário, em linguagem simples, o que melhorou e o que ainda precisa ser reavaliado. Preserva o período defeituoso como referência válida, distingue o histórico habitual do estado saudável comprovado e exige comparação por condições e cobertura. Essa conclusão automática ainda precisa ser desenvolvida e validada.
