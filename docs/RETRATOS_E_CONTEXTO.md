@@ -153,3 +153,7 @@ A [proposta de comparação após oficina](COMPARACAO_APOS_MANUTENCAO.md) regist
 ## Extensão da coleta por scripts do Torque
 
 A [pesquisa sobre CoreScripts e a API de scripting](SCRIPTING_TORQUE_E_COLETA.md) registra uma possibilidade de observar eventos, criar sensores derivados e investigar consultas OBD dentro do aplicativo. O documento separa essas capacidades do transporte ao endpoint e do suporte da ECU, descreve o ciclo de vida do template recebido e registra o problema de compatibilidade relatado na versão auditada. A execução e a integração continuam pendentes de validação.
+
+## Aquisição orientada pela investigação
+
+A [proposta de coleta adaptativa por contexto](COLETA_ADAPTATIVA_POR_CONTEXTO.md) descreve como uma pergunta do proprietário ou uma mudança observada poderia redistribuir as consultas dentro da capacidade disponível. Preserva sinais de contexto, hipóteses concorrentes e a comparabilidade antes/depois, e distingue uma política desejada do controle efetivamente disponível no Torque. A utilidade e a execução dessa arquitetura ainda precisam ser validadas.
