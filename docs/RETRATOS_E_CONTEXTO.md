@@ -149,3 +149,7 @@ A [investigação do sinal do virabrequim e dos resultados do Mode $06](FALHAS_P
 ## Resultado observado após manutenção
 
 A [proposta de comparação após oficina](COMPARACAO_APOS_MANUTENCAO.md) registra o objetivo de informar ao proprietário, em linguagem simples, o que melhorou e o que ainda precisa ser reavaliado. Preserva o período defeituoso como referência válida, distingue o histórico habitual do estado saudável comprovado e exige comparação por condições e cobertura. Essa conclusão automática ainda precisa ser desenvolvida e validada.
+
+## Extensão da coleta por scripts do Torque
+
+A [pesquisa sobre CoreScripts e a API de scripting](SCRIPTING_TORQUE_E_COLETA.md) registra uma possibilidade de observar eventos, criar sensores derivados e investigar consultas OBD dentro do aplicativo. O documento separa essas capacidades do transporte ao endpoint e do suporte da ECU, descreve o ciclo de vida do template recebido e registra o problema de compatibilidade relatado na versão auditada. A execução e a integração continuam pendentes de validação.
