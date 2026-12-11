@@ -1,0 +1,1003 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-10",
+  "timezone": "America/Fortaleza",
+  "torque_version": "1.12.108",
+  "android_version": "16",
+  "source_kind": "saved_local_torque_logging_configuration",
+  "source_file": "torqueConf.dat",
+  "api_called": false,
+  "scope": "70 selected logging parameters; not the complete supported PID catalog",
+  "parse_validation": "Metadata parsed in Python and checked against java.util.Properties; all selected field values matched.",
+  "canonical_metadata_sha256": "aa74506981ca7d191f26638f9025803f294d6a0d27f9b357a94bbd533c9ab6e5",
+  "notes": [
+    "Contains only parameter definitions; no readings, coordinates, session identifiers, profile identifiers, endpoints or credentials.",
+    "stored_unit is the unit saved in the current logging configuration, not proof of the raw unit used by an earlier web upload.",
+    "Display ranges and scale are configuration values, not diagnostic thresholds.",
+    "The custom k114 definition is scoped to this installation. Its byte equation must not be applied again to decoded upload values.",
+    "The Car Collector runtime was not modified by this inspection."
+  ],
+  "parameters": [
+    {
+      "logging_index": 0,
+      "upload_key": "kff1010",
+      "pid_decimal": 16715792,
+      "full_name": "GPS Altitude",
+      "short_name": "GPS Height",
+      "stored_unit": "m",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 1,
+      "upload_key": "kff129a",
+      "pid_decimal": 16716442,
+      "full_name": "Android device Battery Level",
+      "short_name": "BATLVL",
+      "stored_unit": "%",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 2,
+      "upload_key": "kff123b",
+      "pid_decimal": 16716347,
+      "full_name": "GPS Bearing",
+      "short_name": "GPS Brng",
+      "stored_unit": "Degrees",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "360.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 3,
+      "upload_key": "k43",
+      "pid_decimal": 67,
+      "full_name": "Engine Load(Absolute)",
+      "short_name": "Abs Load",
+      "stored_unit": "%",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "20000.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 4,
+      "upload_key": "k4",
+      "pid_decimal": 4,
+      "full_name": "Engine Load",
+      "short_name": "Load",
+      "stored_unit": "%",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 5,
+      "upload_key": "k7",
+      "pid_decimal": 7,
+      "full_name": "Fuel Trim Bank 1 Long Term",
+      "short_name": "LTFT1",
+      "stored_unit": "%",
+      "custom": false,
+      "display": {
+        "min": "-25.0",
+        "max": "25.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 6,
+      "upload_key": "kff126b",
+      "pid_decimal": 16716395,
+      "full_name": "Fuel Remaining (Calculated from vehicle profile)",
+      "short_name": "Fuel Rem",
+      "stored_unit": "%",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 7,
+      "upload_key": "kff1271",
+      "pid_decimal": 16716401,
+      "full_name": "Fuel used (trip)",
+      "short_name": "Fuel Used",
+      "stored_unit": "l",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 8,
+      "upload_key": "kff1258",
+      "pid_decimal": 16716376,
+      "full_name": "CO₂ in g/km (Average)",
+      "short_name": "Av.CO₂",
+      "stored_unit": "g/km",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "120.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 9,
+      "upload_key": "kff125c",
+      "pid_decimal": 16716380,
+      "full_name": "Fuel cost (trip)",
+      "short_name": "Fuel Cost",
+      "stored_unit": "cost",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 10,
+      "upload_key": "kff126d",
+      "pid_decimal": 16716397,
+      "full_name": "Cost per mile/km (Instant)",
+      "short_name": "Cost",
+      "stored_unit": "R$/km",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 11,
+      "upload_key": "kff126e",
+      "pid_decimal": 16716398,
+      "full_name": "Cost per mile/km (Trip)",
+      "short_name": "Tr.Cost",
+      "stored_unit": "R$/km",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 12,
+      "upload_key": "kff1237",
+      "pid_decimal": 16716343,
+      "full_name": "GPS vs OBD Speed difference",
+      "short_name": "Spd Diff",
+      "stored_unit": "km/h",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "10.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 13,
+      "upload_key": "kff126a",
+      "pid_decimal": 16716394,
+      "full_name": "Distance to empty (Estimated)",
+      "short_name": "Dist Empt.",
+      "stored_unit": "km",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 14,
+      "upload_key": "kff120c",
+      "pid_decimal": 16716300,
+      "full_name": "Trip distance (stored in vehicle profile)",
+      "short_name": "Odo",
+      "stored_unit": "km",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 15,
+      "upload_key": "k21",
+      "pid_decimal": 33,
+      "full_name": "Distance travelled with MIL/CEL lit",
+      "short_name": "MIL On",
+      "stored_unit": "km",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 16,
+      "upload_key": "k31",
+      "pid_decimal": 49,
+      "full_name": "Distance travelled since codes cleared",
+      "short_name": "MIL Off",
+      "stored_unit": "km",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 17,
+      "upload_key": "kff1204",
+      "pid_decimal": 16716292,
+      "full_name": "Trip Distance",
+      "short_name": "Trip",
+      "stored_unit": "km",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "200.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 18,
+      "upload_key": "kff1269",
+      "pid_decimal": 16716393,
+      "full_name": "Volumetric Efficiency (Calculated)",
+      "short_name": "Vol.Eff.",
+      "stored_unit": "%",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 19,
+      "upload_key": "kff1239",
+      "pid_decimal": 16716345,
+      "full_name": "GPS Accuracy",
+      "short_name": "GPS Acc",
+      "stored_unit": "m",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 20,
+      "upload_key": "k6",
+      "pid_decimal": 6,
+      "full_name": "Fuel Trim Bank 1 Short Term",
+      "short_name": "STFT1",
+      "stored_unit": "%",
+      "custom": false,
+      "display": {
+        "min": "-25.0",
+        "max": "25.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 21,
+      "upload_key": "k14",
+      "pid_decimal": 20,
+      "full_name": "Fuel trim {O2L:1}",
+      "short_name": "F/T{O2S:1}",
+      "stored_unit": "%",
+      "custom": false,
+      "display": {
+        "min": "-100.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 22,
+      "upload_key": "k15",
+      "pid_decimal": 21,
+      "full_name": "Fuel trim {O2L:2}",
+      "short_name": "F/T{O2S:2}",
+      "stored_unit": "%",
+      "custom": false,
+      "display": {
+        "min": "-100.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 23,
+      "upload_key": "kff1203",
+      "pid_decimal": 16716291,
+      "full_name": "Kilometers Per Litre(Instant)",
+      "short_name": "KPL",
+      "stored_unit": "kpl",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 24,
+      "upload_key": "kff5202",
+      "pid_decimal": 16732674,
+      "full_name": "Kilometers Per Litre(Long Term Average)",
+      "short_name": "KPL(avg)",
+      "stored_unit": "kpl",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 25,
+      "upload_key": "kff1273",
+      "pid_decimal": 16716403,
+      "full_name": "Engine kW (At the wheels)",
+      "short_name": "Power",
+      "stored_unit": "kW",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 26,
+      "upload_key": "kff1006",
+      "pid_decimal": 16715782,
+      "full_name": "GPS Latitude",
+      "short_name": "GPSLat",
+      "stored_unit": "Degrees",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 27,
+      "upload_key": "kff1005",
+      "pid_decimal": 16715781,
+      "full_name": "GPS Longitude",
+      "short_name": "GPSLon",
+      "stored_unit": "Degrees",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 28,
+      "upload_key": "kff5203",
+      "pid_decimal": 16732675,
+      "full_name": "Litres Per 100 Kilometer(Long Term Average)",
+      "short_name": "LPK(avg)",
+      "stored_unit": "l/100km",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 29,
+      "upload_key": "kff1201",
+      "pid_decimal": 16716289,
+      "full_name": "Miles Per Gallon(Instant)",
+      "short_name": "MPG",
+      "stored_unit": "mpg",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 30,
+      "upload_key": "kff5201",
+      "pid_decimal": 16732673,
+      "full_name": "Miles Per Gallon(Long Term Average)",
+      "short_name": "MPG(avg)",
+      "stored_unit": "mpg",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 31,
+      "upload_key": "kff1272",
+      "pid_decimal": 16716402,
+      "full_name": "Average trip speed(whilst stopped or moving)",
+      "short_name": "Trip Speed",
+      "stored_unit": "km/h",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "16.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 32,
+      "upload_key": "kff1208",
+      "pid_decimal": 16716296,
+      "full_name": "Trip average Litres/100 KM",
+      "short_name": "Trip LPK",
+      "stored_unit": "l/100km",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 33,
+      "upload_key": "kff1205",
+      "pid_decimal": 16716293,
+      "full_name": "Trip average MPG",
+      "short_name": "Trip MPG",
+      "stored_unit": "mpg",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 34,
+      "upload_key": "kff1206",
+      "pid_decimal": 16716294,
+      "full_name": "Trip average KPL",
+      "short_name": "Trip KPL",
+      "stored_unit": "kpl",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 35,
+      "upload_key": "kff1214",
+      "pid_decimal": 16716308,
+      "full_name": "O2 {O2L:1} Voltage",
+      "short_name": "O2{O2S:1}V",
+      "stored_unit": "V",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "1.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 36,
+      "upload_key": "kff1215",
+      "pid_decimal": 16716309,
+      "full_name": "O2 {O2L:2} Voltage",
+      "short_name": "O2{O2S:2}V",
+      "stored_unit": "V",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "1.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 37,
+      "upload_key": "kff1296",
+      "pid_decimal": 16716438,
+      "full_name": "Percentage of City driving",
+      "short_name": "%City",
+      "stored_unit": "%",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 38,
+      "upload_key": "kff1297",
+      "pid_decimal": 16716439,
+      "full_name": "Percentage of Highway driving",
+      "short_name": "%Hgwy",
+      "stored_unit": "%",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 39,
+      "upload_key": "kff1298",
+      "pid_decimal": 16716440,
+      "full_name": "Percentage of Idle driving",
+      "short_name": "%Idle",
+      "stored_unit": "%",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 40,
+      "upload_key": "k114",
+      "pid_decimal": 276,
+      "full_name": "PIDEditor_TESTPID",
+      "short_name": "O2 Bank 1 Sensor 1",
+      "stored_unit": "V",
+      "custom": true,
+      "display": {
+        "min": "0.0",
+        "max": "0.0",
+        "scale": "1.0"
+      },
+      "equation": "A/200"
+    },
+    {
+      "logging_index": 41,
+      "upload_key": "k11",
+      "pid_decimal": 17,
+      "full_name": "Throttle Position(Manifold)",
+      "short_name": "Throttle",
+      "stored_unit": "%",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 42,
+      "upload_key": "k47",
+      "pid_decimal": 71,
+      "full_name": "Absolute Throttle Position B",
+      "short_name": "A THR2",
+      "stored_unit": "%",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 43,
+      "upload_key": "k45",
+      "pid_decimal": 69,
+      "full_name": "Relative Throttle Position",
+      "short_name": "R THR",
+      "stored_unit": "%",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 44,
+      "upload_key": "kff1226",
+      "pid_decimal": 16716326,
+      "full_name": "Horsepower (At the wheels)",
+      "short_name": "HP",
+      "stored_unit": "hp",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 45,
+      "upload_key": "k33",
+      "pid_decimal": 51,
+      "full_name": "Barometric pressure (from vehicle)",
+      "short_name": "Baro",
+      "stored_unit": "kPa",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "255.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 46,
+      "upload_key": "kc",
+      "pid_decimal": 12,
+      "full_name": "Engine RPM",
+      "short_name": "Revs",
+      "stored_unit": "rpm",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "10000.0",
+        "scale": "1000.0"
+      }
+    },
+    {
+      "logging_index": 47,
+      "upload_key": "kff1220",
+      "pid_decimal": 16716320,
+      "full_name": "Acceleration Sensor(X axis)",
+      "short_name": "Accel(x)",
+      "stored_unit": "g",
+      "custom": false,
+      "display": {
+        "min": "-1.0",
+        "max": "1.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 48,
+      "upload_key": "kff1221",
+      "pid_decimal": 16716321,
+      "full_name": "Acceleration Sensor(Y axis)",
+      "short_name": "Accel(y)",
+      "stored_unit": "g",
+      "custom": false,
+      "display": {
+        "min": "-1.0",
+        "max": "1.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 49,
+      "upload_key": "kff1222",
+      "pid_decimal": 16716322,
+      "full_name": "Acceleration Sensor(Z axis)",
+      "short_name": "Accel(z)",
+      "stored_unit": "g",
+      "custom": false,
+      "display": {
+        "min": "-1.0",
+        "max": "1.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 50,
+      "upload_key": "kff1223",
+      "pid_decimal": 16716323,
+      "full_name": "Acceleration Sensor(Total)",
+      "short_name": "Accel",
+      "stored_unit": "g",
+      "custom": false,
+      "display": {
+        "min": "-1.0",
+        "max": "1.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 51,
+      "upload_key": "ke",
+      "pid_decimal": 14,
+      "full_name": "Timing Advance",
+      "short_name": "Timing Adv",
+      "stored_unit": "Degrees",
+      "custom": false,
+      "display": {
+        "min": "-64.0",
+        "max": "63.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 52,
+      "upload_key": "kff124d",
+      "pid_decimal": 16716365,
+      "full_name": "Air Fuel Ratio(Commanded)",
+      "short_name": "AFR(c)",
+      "stored_unit": ":1",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "30.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 53,
+      "upload_key": "k44",
+      "pid_decimal": 68,
+      "full_name": "Commanded Equivalence Ratio(lambda)",
+      "short_name": "COMEQR",
+      "stored_unit": "",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "2.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 54,
+      "upload_key": "kff125a",
+      "pid_decimal": 16716378,
+      "full_name": "Fuel flow rate/minute",
+      "short_name": "Fuel Flow",
+      "stored_unit": "cc/min",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 55,
+      "upload_key": "kff125d",
+      "pid_decimal": 16716381,
+      "full_name": "Fuel flow rate/hour",
+      "short_name": "Fuel Flow",
+      "stored_unit": "l/hr",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 56,
+      "upload_key": "k10",
+      "pid_decimal": 16,
+      "full_name": "Mass Air Flow Rate",
+      "short_name": "MAF",
+      "stored_unit": "g/s",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 57,
+      "upload_key": "k46",
+      "pid_decimal": 70,
+      "full_name": "Ambient air temp",
+      "short_name": "Air temp",
+      "stored_unit": "DegreesC",
+      "custom": false,
+      "display": {
+        "min": "-40.0",
+        "max": "50.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 58,
+      "upload_key": "kf",
+      "pid_decimal": 15,
+      "full_name": "Intake Air Temperature",
+      "short_name": "Intake",
+      "stored_unit": "DegreesC",
+      "custom": false,
+      "display": {
+        "min": "-40.0",
+        "max": "60.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 59,
+      "upload_key": "k3c",
+      "pid_decimal": 60,
+      "full_name": "Catalyst Temperature (Bank 1,Sensor 1)",
+      "short_name": "Cat B1S1",
+      "stored_unit": "DegreesC",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "60.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 60,
+      "upload_key": "k3e",
+      "pid_decimal": 62,
+      "full_name": "Catalyst Temperature (Bank 1,Sensor 2)",
+      "short_name": "Cat B1S2",
+      "stored_unit": "DegreesC",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "60.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 61,
+      "upload_key": "k5",
+      "pid_decimal": 5,
+      "full_name": "Engine Coolant Temperature",
+      "short_name": "Coolant",
+      "stored_unit": "DegreesC",
+      "custom": false,
+      "display": {
+        "min": "-40.0",
+        "max": "120.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 62,
+      "upload_key": "kff1266",
+      "pid_decimal": 16716390,
+      "full_name": "Trip Time(Since journey start)",
+      "short_name": "TripTime",
+      "stored_unit": "s",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 63,
+      "upload_key": "kff1267",
+      "pid_decimal": 16716391,
+      "full_name": "Trip time(whilst stationary)",
+      "short_name": "Stopped",
+      "stored_unit": "s",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 64,
+      "upload_key": "k1f",
+      "pid_decimal": 31,
+      "full_name": "Run time since engine start",
+      "short_name": "RunTime",
+      "stored_unit": "s",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 65,
+      "upload_key": "kff1268",
+      "pid_decimal": 16716392,
+      "full_name": "Trip time(whilst moving)",
+      "short_name": "Moving",
+      "stored_unit": "s",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "100.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 66,
+      "upload_key": "kff1202",
+      "pid_decimal": 16716290,
+      "full_name": "Turbo Boost & Vacuum Gauge",
+      "short_name": "Boost",
+      "stored_unit": "psi",
+      "custom": false,
+      "display": {
+        "min": "-20.0",
+        "max": "20.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 67,
+      "upload_key": "kd",
+      "pid_decimal": 13,
+      "full_name": "Speed (OBD)",
+      "short_name": "Speed",
+      "stored_unit": "km/h",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "160.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 68,
+      "upload_key": "kff1238",
+      "pid_decimal": 16716344,
+      "full_name": "Voltage (OBD Adapter)",
+      "short_name": "Volts(Ad)",
+      "stored_unit": "V",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "16.0",
+        "scale": "1.0"
+      }
+    },
+    {
+      "logging_index": 69,
+      "upload_key": "k42",
+      "pid_decimal": 66,
+      "full_name": "Voltage (Control Module)",
+      "short_name": "Volts(CM)",
+      "stored_unit": "V",
+      "custom": false,
+      "display": {
+        "min": "0.0",
+        "max": "16.0",
+        "scale": "1.0"
+      }
+    }
+  ]
+}
