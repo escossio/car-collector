@@ -34,8 +34,9 @@
     "unit": "%"
   },
   "kff1201": {
-    "name": "Consumo Médio",
-    "unit": "km/l"
+    "name": "Rendimento instantâneo calculado pelo Torque · MPG",
+    "unit": "mpg",
+    "unit_note": "Tipo de galão não explicitado; sem conversão automática para km/L."
   },
   "kff1005": {
     "name": "Longitude",

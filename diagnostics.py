@@ -40,6 +40,11 @@ from pathlib import Path
 from threading import Lock
 from typing import Any
 
+from torque_pid_extensions import (
+    CUSTOM_GUARDS, EXTENDED_KNOWN, EXTENDED_SAFE_UNITS, EXTENDED_SOURCES,
+    FIELD_NOTES, PRIVATE_LOCATION_PIDS, PRIVATE_VALUE_PIDS, UNIT_STATUS,
+)
+
 
 # Bounds apply only to read-side correlation; ingestion and exports stay complete.
 ANALYSIS_SAMPLE_LIMIT = 20_000
@@ -60,6 +65,10 @@ _CODE = re.compile(
 _NOTICE_CLASSES = {
     "org.prowl.torque.map.notices.pendingfaultlognotice": "pending_fault_log",
     "pendingfaultlognotice": "pending_fault_log",
+    "org.prowl.torque.map.notices.faultlognotice": "fault_log",
+    "faultlognotice": "fault_log",
+    "org.prowl.torque.map.notices.tripnotice": "trip",
+    "tripnotice": "trip",
     "org.prowl.torque.map.notices.operatingtemperaturenotice": "operating_temperature",
     "operatingtemperaturenotice": "operating_temperature",
 }
@@ -147,6 +156,11 @@ _SAFE_UNITS = {
     "s": "s", "sec": "s", "second": "s", "seconds": "s", "segundos": "s",
 }
 
+_KNOWN.update(EXTENDED_KNOWN)
+_SIGNAL_SOURCES.update(EXTENDED_SOURCES)
+_SAFE_UNITS.update(EXTENDED_SAFE_UNITS)
+_GPS_PIDS.update(PRIVATE_LOCATION_PIDS)
+
 
 def canonical_pid(key: str) -> str | None:
     match = _PID.fullmatch(key)
@@ -178,6 +192,16 @@ def _notice_projection(raw_pairs: list) -> dict:
                        else "Torque informou códigos pendentes ") + ", ".join(reported_codes)
         else:
             message = "Torque informou código pendente; código não identificado no aviso"
+    elif notice_class == "fault_log":
+        kind = "torque_reported_dtc"
+        if reported_codes:
+            message = ("Torque informou código de avaria " if len(reported_codes) == 1
+                       else "Torque informou códigos de avaria ") + ", ".join(reported_codes)
+        else:
+            message = "Torque informou código de avaria; código não identificado no aviso"
+    elif notice_class == "trip":
+        kind = "torque_reported_trip"
+        message = "Torque informou marcador de viagem"
     elif notice_class == "operating_temperature":
         kind = "torque_reported_operating_temperature"
         message = "Torque informou temperatura operacional atingida"
@@ -518,15 +542,38 @@ class DiagnosticStore:
                 semantic_valid = False
         if pid == "k10" and ("pressure" in full_name or "pressão" in full_name):
             semantic_valid = False
+        custom_valid = True
+        if pid in CUSTOM_GUARDS:
+            guard = CUSTOM_GUARDS[pid]
+            custom_valid = default_unit == guard["default_unit"] and all(
+                (single(kind) or "").strip().casefold() in guard[kind]
+                for kind in ("userfullname", "usershortname")
+            )
+            semantic_valid = semantic_valid and custom_valid
         if conflicts:
             semantic_valid = False
+        values_available = (known and pid not in _GPS_PIDS and pid not in PRIVATE_VALUE_PIDS
+                            and (pid not in CUSTOM_GUARDS or custom_valid and not conflicts))
+        if not values_available:
+            semantic_valid = False
+        unit_status = UNIT_STATUS.get(pid)
+        if pid in EXTENDED_KNOWN and not semantic_valid and pid not in PRIVATE_VALUE_PIDS:
+            unit_status = ("metadata_conflict" if conflicts else
+                           "custom_definition_unverified" if not custom_valid else "unit_unverified")
+        interpretation_note = FIELD_NOTES.get(pid)
+        if pid in CUSTOM_GUARDS and not semantic_valid:
+            name = "PID personalizado · definição não validada nesta sessão"
+            interpretation_note = ("Definição não validada nesta sessão; os nomes e a unidade "
+                                   "precisam corresponder à configuração auditada. Valores mantidos privados.")
         return {"pid": pid, "name": name, "metric": metric if semantic_valid else None,
-                "unit": unit if semantic_valid else default_unit if known else None,
+                "unit": (None if pid in PRIVATE_VALUE_PIDS else
+                         unit if semantic_valid else default_unit if known else None),
                 "default_unit": default_unit if known else None,
                 "user_unit": user_unit if known else None,
-                "values_available": known, "semantic_valid": semantic_valid,
+                "values_available": values_available, "semantic_valid": semantic_valid,
                 "metadata_present": bool(by_kind), "metadata_conflict_count": conflicts,
                 "source": source, "source_label": source_label,
+                "unit_status": unit_status, "interpretation_note": interpretation_note,
                 "_scale": scale, "_offset": offset}
 
     def fields(self, session_id: str | None = None) -> dict:
@@ -575,6 +622,7 @@ class DiagnosticStore:
             items.append(row)
         return {"session_id": session_id, "items": items, "total_samples": total,
                 "cadence": dict(cadence), "timezone": "UTC",
+                "private_location_pid_count": len((set(rows_by_pid) | set(metadata)) & _GPS_PIDS),
                 "privacy_policy": "Unknown PID values and arbitrary metadata remain private; known location PIDs are omitted."}
 
     def samples(self, session_id: str, after: int = 0, limit: int = 1000,
@@ -598,8 +646,9 @@ class DiagnosticStore:
     def _project_samples(self, connection, rows, metadata, pids=None) -> list[dict]:
         """Reuse the established public projection, also for bounded time windows."""
         values = {}
-        allowed = set(_KNOWN) if pids is None else set(pids) & set(_KNOWN)
+        allowed = (set(_KNOWN) if pids is None else set(pids) & set(_KNOWN)) - _GPS_PIDS
         descriptors = {pid: self._descriptor(pid, metadata) for pid in allowed}
+        allowed = {pid for pid in allowed if descriptors[pid]["values_available"]}
         # Chunk IDs so the analysis bound also works with SQLite variable limits.
         for offset in range(0, len(rows), 400):
             ids = [row["id"] for row in rows[offset:offset + 400]]

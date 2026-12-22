@@ -458,5 +458,41 @@ async function check(name, task) { await task(); passed++; console.log('PASS ' +
     assert.equal(run('analysisState.payload.window_id'), undefined);
     assert.equal(run('windowSamples.length'), points.length);
   });
+  await check('fault, pending and operational notices stay distinct in list and correlation', async () => {
+    const cases = [
+      ['torque_reported_dtc', 'Código de avaria informado pelo Torque', ['P0354']],
+      ['torque_reported_pending_dtc', 'Código pendente informado pelo Torque', ['P0304']],
+      ['torque_reported_trip', 'Marcador de viagem do Torque', []],
+      ['torque_reported_operating_temperature', 'Temperatura operacional informada pelo Torque', []],
+      ['torque_reported_event', 'Aviso ainda não classificado', []]
+    ];
+    const notices = cases.map(([kind, _label, codes], i) => ({...event(200+i, -10, codes), kind}));
+    run('renderEvents('+JSON.stringify({items:notices})+')');
+    for (const [kind, label, codes] of cases) {
+      assert.match($('events').textContent, new RegExp(label));
+      const notice = notices.find(item => item.kind === kind);
+      run("analysisState.view='event'; renderAnalysisEvent("+JSON.stringify({event:notice,time:now-10})+")");
+      assert.match($('analysis-event-description').textContent, new RegExp(label));
+      if(codes.length) assert.match($('analysis-event-description').textContent, /Estado na ECU não confirmado/);
+    }
+    assert.match($('events').textContent, /P0354/);
+    assert.doesNotMatch($('events').textContent, /falha ativa|bobina defeituosa|ECU sem falhas/);
+    await run('refresh()'); await settle();
+  });
+  await check('unit ambiguity and interpretation notes are visible without a guessed reading', async () => {
+    const fields = {items:[
+      {pid:'kff126e',name:'Custo por distância da viagem',sample_count:12,numeric_count:10,
+       values_available:false,semantic_valid:false,unit_status:'unit_ambiguous',default_unit:'R$/km',
+       interpretation_note:'Unidade de distância ainda não validada.',source_label:'Calculado pelo Torque'},
+      {pid:'kff1201',name:'MPG instantâneo',sample_count:12,numeric_count:12,
+       values_available:true,semantic_valid:true,unit:'mpg',default_unit:'mpg',unit_status:'gallon_unspecified',
+       interpretation_note:'Tipo de galão não declarado; sem conversão.',source_label:'Calculado pelo Torque'}
+    ],private_location_pid_count:2};
+    run('renderFields('+JSON.stringify(fields)+')');
+    assert.match($('fields-body').textContent, /Unidade de distância ainda não validada/);
+    assert.match($('fields-body').textContent, /Tipo de galão não declarado/);
+    assert.match($('fields-body').textContent, /Identificado · unidade pendente/);
+    assert.match($('catalog-coverage').textContent, /2 campos de localização mantidos privados/);
+  });
   console.log(`${passed} frontend analysis checks passed; visual/mobile QA requires a real browser.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

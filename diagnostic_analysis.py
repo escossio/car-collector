@@ -448,10 +448,19 @@ def _public_event(event):
     codes = event.get("reported_codes", [])
     codes = sorted({c.upper() for c in codes if isinstance(c, str) and _CODE.fullmatch(c.upper())}) if isinstance(codes, list) else []
     kind = event.get("kind")
-    allowed_kinds = {"torque_reported_pending_dtc", "torque_reported_operating_temperature", "torque_reported_event"}
+    allowed_kinds = {"torque_reported_pending_dtc", "torque_reported_dtc", "torque_reported_trip",
+                     "torque_reported_operating_temperature", "torque_reported_event"}
     kind = kind if kind in allowed_kinds else "torque_reported_event"
     if kind == "torque_reported_pending_dtc":
         message = "Torque informou código pendente" + (": " + ", ".join(codes) if codes else "; código não identificado no aviso")
+    elif kind == "torque_reported_dtc":
+        if codes:
+            message = ("Torque informou código de avaria " if len(codes) == 1
+                       else "Torque informou códigos de avaria ") + ", ".join(codes)
+        else:
+            message = "Torque informou código de avaria; código não identificado no aviso"
+    elif kind == "torque_reported_trip":
+        message = "Torque informou marcador de viagem"
     elif kind == "torque_reported_operating_temperature":
         message = "Torque informou temperatura operacional atingida"
     else:
