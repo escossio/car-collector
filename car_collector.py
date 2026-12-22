@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-import json, os, time, uuid
+import base64, json, math, os, re, time, uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from fastapi import FastAPI, Request
-from fastapi.responses import PlainTextResponse, JSONResponse
+from collections import Counter
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, PlainTextResponse, JSONResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
+from urllib.parse import parse_qsl
+from diagnostics import DiagnosticStore
+from legacy_compat import normalize_file_trip
 
 try:
     from db import create_trip, finish_trip, get_trip as get_db_trip, insert_telemetry, list_trips as list_db_trips
@@ -27,7 +31,17 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 DATA_DIR = Path(os.getenv("CAR_COLLECTOR_DATA_DIR", os.getenv("CAR_DATA_DIR", "/var/lib/car-collector")))
 TRIPS_DIR = DATA_DIR / "trips"
 NDJSON_PATH = DATA_DIR / "torque-requests.ndjson"
+diagnostics = DiagnosticStore(DATA_DIR)
+MAX_REQUEST_BYTES = 1024 * 1024
 IDLE_OFF_TIMEOUT_SECONDS = 90
+GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "").strip()
+GOOGLE_MAPS_MAP_ID = os.getenv("GOOGLE_MAPS_MAP_ID", "").strip()
+GOOGLE_MAPS_ENABLED_RAW = os.getenv("GOOGLE_MAPS_ENABLED", "").strip().lower()
+GOOGLE_MAPS_ENABLED = (
+    GOOGLE_MAPS_ENABLED_RAW not in {"0", "false", "no", "off"}
+    if GOOGLE_MAPS_ENABLED_RAW
+    else bool(GOOGLE_MAPS_API_KEY)
+)
 
 def new_trip_state():
     return {
@@ -65,15 +79,48 @@ PID_MAP = {
     "k3c": "temp_catalisador_b1s1", "kc": "rpm", "kd": "velocidade_obd",
     "k4": "carga_motor", "ke": "avanco_ignicao", "k11": "posicao_acelerador",
     "kb": "pressao_map", "k33": "pressao_barometrica", "k6": "stft_b1",
-    "k7": "ltft_b1", "k44": "afr_comandado", "k14": "o2_b1s1_volt",
+    "k7": "ltft_b1", "k44": "relacao_equivalencia_comandada",
+    "k10": "fluxo_maf", "k3": "estado_sistema_combustivel",
+    "kff124d": "afr_comandado",
     "k42": "voltagem_bateria", "kff1005": "gps_lon", "kff1006": "gps_lat",
-    "kff1007": "gps_velocidade", "kff1001": "rpm_torque"
+    "kff1007": "gps_direcao", "kff1001": "gps_velocidade"
 }
+
+def canonical_pid(key):
+    match = re.fullmatch(r"k([0-9a-f]+)", key.lower())
+    return "k" + (match.group(1).lstrip("0") or "0") if match else None
+
+def append_record(record):
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    with open(NDJSON_PATH, "a", encoding="utf-8") as stream:
+        stream.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+
+def public_latest_record(record):
+    """Keep the daily dashboard contract without publishing uploaded credentials/profile."""
+    if not record:
+        return {"data": {}}
+    numerical = set(PID_MAP.values()) | {"o2_b1s1_volt", "velocidade_filtrada"}
+    allowed = {
+        "trip_active", "trip_id", "db_trip_id", "trip_stats",
+        "velocidade_filtrada", "trip_ended_reason", "trip_ended_at",
+    }
+    data = {}
+    for key, value in record.get("data", {}).items():
+        if key in numerical or canonical_pid(key) in PID_MAP:
+            data[key] = get_val({"value": value}, "value")
+        elif key in allowed:
+            data[key] = value
+    return {key: value for key, value in record.items() if key != "data"} | {"data": data}
 
 def get_val(d, *keys):
     for k in keys:
         if k in d and d[k] is not None:
-            try: return float(d[k])
+            try:
+                value = float(d[k])
+                if math.isfinite(value):
+                    return value
             except: pass
     return None
 
@@ -115,15 +162,18 @@ def read_latest_record():
 
 def write_latest_record(record):
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    with open(DATA_DIR / "latest_creta.json", "w") as f:
-        f.write(json.dumps(record))
+    temporary = DATA_DIR / "latest_creta.json.tmp"
+    with open(temporary, "w", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False, allow_nan=False))
+        f.flush()
+        os.fsync(f.fileno())
+    temporary.replace(DATA_DIR / "latest_creta.json")
 
 def latest_idle_off(record):
     data = record.get("data", {}) if isinstance(record, dict) else {}
     speed = get_val(data, "velocidade_filtrada")
-    rpm_raw = get_val(data, "rpm", "rpm_torque", "kc", "kff1001")
-    speed = speed if speed is not None else 0
-    return speed <= 0 and (rpm_raw is None or rpm_raw <= 0)
+    rpm_raw = get_val(data, "rpm", "kc", "k0c")
+    return speed is not None and rpm_raw is not None and speed <= 0 and rpm_raw <= 0
 
 def mark_latest_trip_closed(reason, ended_ts):
     record = read_latest_record()
@@ -310,6 +360,16 @@ def save_trip(reason=None, end_ts=None):
     reset_trip()
     return trip_data
 
+def _read_trip_files(limit: int = 50):
+    TRIPS_DIR.mkdir(parents=True, exist_ok=True)
+    trips = []
+    for f in sorted(TRIPS_DIR.glob("trip_*.json"), reverse=True)[:limit]:
+        try:
+            trips.append(json.loads(f.read_text()))
+        except Exception:
+            pass
+    return trips
+
 def reset_trip():
     global current_trip
     current_trip = new_trip_state()
@@ -318,8 +378,7 @@ def evaluate_idle_off_timeout(speed, rpm_raw, now, observed_ts=None, reason="tri
     if not current_trip["active"]:
         return None
 
-    speed = speed if speed is not None else 0
-    idle_off = speed <= 0 and (rpm_raw is None or rpm_raw <= 0)
+    idle_off = speed is not None and rpm_raw is not None and speed <= 0 and rpm_raw <= 0
     if not idle_off:
         current_trip["idle_off_since"] = None
         return None
@@ -333,56 +392,182 @@ def evaluate_idle_off_timeout(speed, rpm_raw, now, observed_ts=None, reason="tri
     return None
 
 @app.get("/")
-def root(): return {"status": "online", "version": "trips-v2"}
+def root(): return {"status": "online", "version": "diagnostics-v1", "diagnostics": "diagnostico"}
+
+@app.get("/health")
+def health():
+    status = diagnostics.status()
+    return {"ok": True, "storage": "sqlite+ndjson", "collector": status["state"],
+            "request_count": status["request_count"], "sample_count": status["sample_count"]}
+
+@app.get("/diagnostico")
+def diagnostic_dashboard():
+    return FileResponse(Path(__file__).with_name("diagnostic_dashboard.html"),
+                        media_type="text/html", headers={"Cache-Control": "no-store"})
+
+@app.get("/api/diagnostics/status")
+def diagnostic_status():
+    return diagnostics.status()
+
+@app.get("/api/diagnostics/sessions")
+def diagnostic_sessions(limit: int = Query(50, ge=1, le=500)):
+    return diagnostics.sessions(limit=limit)
+
+@app.get("/api/diagnostics/fields")
+def diagnostic_fields(session_id: str | None = None):
+    return diagnostics.fields(session_id=session_id)
+
+@app.get("/api/diagnostics/sessions/{session_id}/samples")
+def diagnostic_samples(session_id: str, after: int = Query(0, ge=0),
+                       limit: int = Query(1000, ge=1, le=5000), order: str = "asc"):
+    if order not in {"asc", "desc"}:
+        raise HTTPException(422, "order must be asc or desc")
+    return diagnostics.samples(session_id, after=after, limit=limit, order=order)
+
+@app.get("/api/diagnostics/events")
+def diagnostic_events(session_id: str | None = None, after: int = Query(0, ge=0),
+                      limit: int = Query(1000, ge=1, le=5000), order: str = "asc"):
+    if order not in {"asc", "desc"}:
+        raise HTTPException(422, "order must be asc or desc")
+    return diagnostics.events(session_id=session_id, after=after, limit=limit, order=order)
+
+@app.get("/api/diagnostics/sessions/{session_id}/export")
+def diagnostic_export(session_id: str):
+    def records():
+        after = 0
+        while True:
+            page = diagnostics.samples(session_id, after=after, limit=1000)
+            for item in page["items"]:
+                yield json.dumps(item, ensure_ascii=False, allow_nan=False) + "\n"
+            if not page.get("has_more"):
+                break
+            after = page["next_after"]
+    return StreamingResponse(records(), media_type="application/x-ndjson",
+        headers={"Content-Disposition": 'attachment; filename="sessao-diagnostico.ndjson"',
+                 "Cache-Control": "no-store"})
+
+@app.get("/api/diagnostics/sessions/{session_id}/analysis")
+def diagnostic_analysis(session_id: str, event_id: int | None = Query(None, ge=1),
+                        window_id: str | None = Query(None, min_length=1, max_length=100)):
+    try:
+        result = diagnostics.analysis(session_id, event_id=event_id, window_id=window_id)
+    except KeyError as error:
+        messages = {"session_not_found": "Sessão não encontrada",
+                    "event_not_in_session": "Evento não encontrado nesta sessão",
+                    "window_not_in_session": "Janela não encontrada nesta revisão da sessão",
+                    "event_not_in_window": "Evento não pertence à janela selecionada"}
+        if not error.args or error.args[0] not in messages:
+            raise
+        raise HTTPException(404, messages[error.args[0]]) from error
+    return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+@app.get("/api/diagnostics/sessions/{session_id}/windows")
+def diagnostic_windows(session_id: str):
+    try:
+        result = diagnostics.windows(session_id)
+    except KeyError as error:
+        if not error.args or error.args[0] != "session_not_found":
+            raise
+        raise HTTPException(404, "Sessão não encontrada") from error
+    return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+@app.get("/api/dashboard/config")
+def dashboard_config():
+    enabled = GOOGLE_MAPS_ENABLED and bool(GOOGLE_MAPS_API_KEY)
+    return {
+        "ok": True,
+        "google_maps_enabled": enabled,
+        "google_maps_api_key": GOOGLE_MAPS_API_KEY,
+        "google_maps_map_id": GOOGLE_MAPS_MAP_ID or None,
+        "provider": "google_maps" if enabled else "leaflet",
+        "google_maps": {
+            "enabled": enabled,
+            "api_key": GOOGLE_MAPS_API_KEY,
+            "map_id": GOOGLE_MAPS_MAP_ID or None,
+        },
+    }
 
 @app.get("/torque")
 @app.post("/torque")
 async def ingest(request: Request):
     global current_trip
     
-    params = dict(request.query_params)
+    raw_query = request.scope.get("query_string", b"")
+    if len(raw_query) > MAX_REQUEST_BYTES:
+        raise HTTPException(413, "Torque request too large")
+    body = b""
     if request.method == "POST":
-        body = await request.body()
-        try:
-            from urllib.parse import parse_qs
-            params.update({k: v[0] for k, v in parse_qs(body.decode()).items()})
-        except: pass
-    
-    if not params: return PlainTextResponse("OK!")
+        async for chunk in request.stream():
+            body += chunk
+            if len(raw_query) + len(body) > MAX_REQUEST_BYTES:
+                raise HTTPException(413, "Torque request too large")
+    try:
+        pairs = parse_qsl(raw_query.decode("utf-8", errors="replace"), keep_blank_values=True,
+                          max_num_fields=10000)
+        if body:
+            pairs += parse_qsl(body.decode("utf-8", errors="replace"), keep_blank_values=True,
+                               max_num_fields=10000)
+    except ValueError:
+        raise HTTPException(413, "Too many Torque parameters")
+
+    if not pairs:
+        return PlainTextResponse("OK!")
+    now = time.time()
+    audit = diagnostics.ingest(pairs, received_at=now, method=request.method, transport={
+        "query_base64": base64.b64encode(raw_query).decode("ascii"),
+        "body_base64": base64.b64encode(body).decode("ascii"),
+        "content_type": request.headers.get("content-type", ""),
+    })
+    params = dict(pairs)  # Legacy projection only; the audit above retains every occurrence.
 
     processed = {}
+    pid_values = {}
+    conflicts = set()
+    for key, value in pairs:
+        pid = canonical_pid(key)
+        if pid:
+            if pid in pid_values and pid_values[pid] != value:
+                conflicts.add(pid)
+            pid_values[pid] = value
     for k, v in params.items():
-        try: val = float(v)
-        except: val = v
-        key_lower = k.lower()
-        if key_lower in PID_MAP:
+        try:
+            number = float(v)
+            val = number if math.isfinite(number) else v
+        except (ValueError, TypeError):
+            val = v
+        key_lower = canonical_pid(k)
+        if key_lower in PID_MAP and key_lower not in conflicts:
             processed[PID_MAP[key_lower]] = val
         processed[k] = val
+
+    if not pid_values:
+        append_record({"ts": now, "ts_iso": datetime.fromtimestamp(now, timezone.utc).isoformat(),
+                       "audit_request_id": audit["request_id"], "kind": "metadata_or_event", "data": processed})
+        return PlainTextResponse("OK!")
+    # Conflicting aliases have no single reliable value in the daily projection.
+    for key in list(processed):
+        if canonical_pid(key) in conflicts:
+            processed.pop(key)
 
     # Extrair valores importantes
     # PRIORIZAR velocidade OBD (kd) sobre GPS - é mais confiável
     speed_obd = get_val(processed, "velocidade_obd", "kd")
-    speed_gps = get_val(processed, "gps_velocidade", "kff1007")
-    
-    # Usar OBD se disponível, senão GPS (mas filtrar valores absurdos)
+    # GPS remains available separately; diagnosis/trips use vehicle speed from the ECU.
     if speed_obd is not None and 0 <= speed_obd <= 200:
         speed = speed_obd
-    elif speed_gps is not None and 0 <= speed_gps <= 200:
-        speed = speed_gps
     else:
-        speed = 0
+        speed = None
     
-    temp = get_val(processed, "temp_motor", "k5") or 0
-    intake_temp = get_val(processed, "temp_admissao", "kf") or 0
-    rpm_raw = get_val(processed, "rpm", "rpm_torque", "kc", "kff1001")
-    rpm = rpm_raw if rpm_raw is not None else 0
+    temp = get_val(processed, "temp_motor", "k5")
+    intake_temp = get_val(processed, "temp_admissao", "kf")
+    rpm_raw = get_val(processed, "rpm", "kc", "k0c")
+    rpm = rpm_raw
     lat = get_val(processed, "gps_lat", "kff1006")
     lon = get_val(processed, "gps_lon", "kff1005")
     stft = get_val(processed, "stft_b1", "k6")
     ltft = get_val(processed, "ltft_b1", "k7")
 
-    now = time.time()
-    movement_detected = speed > 5
+    movement_detected = speed is not None and speed > 5
 
     # Lógica de viagem - USAR VELOCIDADE OBD FILTRADA
     # Iniciar viagem apenas se velocidade > 5 km/h (velocidade real do veículo)
@@ -397,7 +582,7 @@ async def ingest(request: Request):
         # Encerrar apenas quando o carro estiver parado e o motor desligado por timeout contínuo.
         evaluate_idle_off_timeout(speed, rpm_raw, now, observed_ts=now)
 
-    if current_trip["active"]:
+    if current_trip["active"] and speed is not None:
         update_trip_stats(now, speed, rpm, temp, intake_temp, stft, ltft, lat, lon)
 
     # Adicionar info da viagem ao registro
@@ -415,16 +600,19 @@ async def ingest(request: Request):
             "rpm_avg": summary["rpm_avg"],
             "coolant_temp_max": summary["coolant_temp_max"],
             "coolant_temp_avg": summary["coolant_temp_avg"],
+            "speed_min": min_or_none(current_trip["stats"]["speed_values"]),
+            "temp_max": summary["coolant_temp_max"],
+            "temp_min": min_or_none(current_trip["stats"]["coolant_temp_values"]),
+            "temp_avg": summary["coolant_temp_avg"],
             "intake_temp_max": summary["intake_temp_max"],
             "intake_temp_avg": summary["intake_temp_avg"],
             "duration": summary["duration_s"],
             "points": len(current_trip["track"])
         }
 
-    record = {"ts": now, "ts_iso": datetime.now().isoformat(), "data": processed}
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    
-    with open(NDJSON_PATH, "a") as f: f.write(json.dumps(record) + "\n")
+    record = {"ts": now, "ts_iso": datetime.fromtimestamp(now, timezone.utc).isoformat(),
+              "audit_request_id": audit["request_id"], "data": processed}
+    append_record(record)
     write_latest_record(record)
     insert_telemetry(record)
     
@@ -442,7 +630,7 @@ def latest():
         now = time.time()
         observed_ts = parse_record_ts(record) or now
         speed = get_val(data, "velocidade_filtrada") or 0
-        rpm_raw = get_val(data, "rpm", "rpm_torque", "kc", "kff1001")
+        rpm_raw = get_val(data, "rpm", "kc", "k0c")
         evaluate_idle_off_timeout(
             speed,
             rpm_raw,
@@ -452,7 +640,56 @@ def latest():
         )
         record = read_latest_record() or record
 
-    return record
+    return public_latest_record(record)
+
+@app.get("/api/trips/current")
+def api_trips_current():
+    stats = current_trip["stats"]
+    return {
+        "trip_active": current_trip["active"],
+        "trip_id": current_trip["id"],
+        "started_at_utc": current_trip["start_time"],
+        "distance_km": round(stats["distance"], 3) if stats["distance"] else 0,
+        "last_speed_kmh": current_trip["last_speed"] or 0,
+        "speed_max": max_or_none(stats["speed_values"]),
+        "rpm_min": min_or_none(stats["rpm_values"]),
+        "rpm_max": max_or_none(stats["rpm_values"]),
+        "coolant_min": min_or_none(stats["coolant_temp_values"]),
+        "coolant_max": max_or_none(stats["coolant_temp_values"]),
+        "idle_seconds": int(max(0, time.time() - current_trip["idle_off_since"])) if current_trip.get("idle_off_since") else 0,
+    }
+
+@app.get("/api/fields")
+def api_fields():
+    record = public_latest_record(read_latest_record())
+    data = record.get("data", {}) if isinstance(record, dict) else {}
+    counts = Counter()
+    for key, value in data.items():
+        if value is not None:
+            counts[key] += 1
+    return {"fields": [{"name": name, "count": count} for name, count in sorted(counts.items())]}
+
+@app.get("/api/trips/summary")
+def api_trips_summary(date: str | None = None):
+    trips = _read_trip_files(200)
+    if date:
+        trips = [t for t in trips if str(t.get("start_time", "")).startswith(date)]
+    summary = []
+    for trip in trips:
+        stats = trip.get("stats", {})
+        summary.append({
+            "trip_id": trip.get("id"),
+            "samples": stats.get("sample_count") or len(trip.get("track") or []),
+            "started_at_utc": trip.get("start_time"),
+            "ended_at_utc": trip.get("end_time"),
+            "distance_km": stats.get("distance_km") or stats.get("distance"),
+            "speed_max": stats.get("speed_max"),
+            "rpm_min": stats.get("rpm_min"),
+            "rpm_max": stats.get("rpm_max"),
+            "coolant_min": stats.get("coolant_temp_min"),
+            "coolant_max": stats.get("coolant_temp_max"),
+        })
+    return {"trips": summary}
 
 @app.get("/api/trips")
 def list_trips(limit: int = 50):
@@ -460,13 +697,8 @@ def list_trips(limit: int = 50):
     if db_trips is not None:
         return {"source": "postgres", "trips": db_trips}
 
-    TRIPS_DIR.mkdir(parents=True, exist_ok=True)
-    trips = []
-    for f in sorted(TRIPS_DIR.glob("trip_*.json"), reverse=True)[:limit]:
-        try:
-            trips.append(json.loads(f.read_text()))
-        except: pass
-    return {"trips": trips}
+    trips = _read_trip_files(limit)
+    return {"source": "files", "trips": [normalize_file_trip(t) for t in trips]}
 
 @app.get("/api/trips/{trip_id}")
 def get_trip(trip_id: str):
@@ -474,9 +706,11 @@ def get_trip(trip_id: str):
     if db_trip is not None:
         return {"source": "postgres", "trip": db_trip}
 
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", trip_id):
+        raise HTTPException(404, "Trip not found")
     p = TRIPS_DIR / f"trip_{trip_id}.json"
     if not p.exists(): return JSONResponse({"error": "Trip not found"}, status_code=404)
-    return json.loads(p.read_text())
+    return {"source": "files", "trip": normalize_file_trip(json.loads(p.read_text()), include_samples=True)}
 
 @app.post("/api/trips/end")
 def force_end_trip():

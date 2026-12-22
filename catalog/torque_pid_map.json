@@ -1,13 +1,72 @@
 {
-  "k5":   {"name": "Temperatura Motor", "unit": "°C", "alarm_high": 100},
-  "kff1001": {"name": "RPM", "unit": "rpm"},
-  "kff1007": {"name": "Velocidade", "unit": "km/h"},
-  "k42":  {"name": "Voltagem Bateria", "unit": "V", "alarm_low": 12.0},
-  "k4":   {"name": "Carga Motor", "unit": "%"},
-  "k10":  {"name": "Pressão Admissão", "unit": "psi"},
-  "k6":   {"name": "STFT (Ajuste Curto)", "unit": "%"},
-  "k7":   {"name": "LTFT (Ajuste Longo)", "unit": "%"},
-  "kff1201": {"name": "Consumo Médio", "unit": "km/l"},
-  "kff1005": {"name": "Longitude", "unit": "°"},
-  "kff1006": {"name": "Latitude", "unit": "°"}
+  "k5": {
+    "name": "Temperatura Motor",
+    "unit": "°C"
+  },
+  "kff1001": {
+    "name": "Velocidade GPS",
+    "unit": null,
+    "unit_source": "metadados da sessão"
+  },
+  "kff1007": {
+    "name": "Direção GPS",
+    "unit": null,
+    "unit_source": "metadados da sessão"
+  },
+  "k42": {
+    "name": "Voltagem Bateria",
+    "unit": "V"
+  },
+  "k4": {
+    "name": "Carga Motor",
+    "unit": "%"
+  },
+  "k10": {
+    "name": "Fluxo de massa de ar (MAF)",
+    "unit": "g/s"
+  },
+  "k6": {
+    "name": "STFT (Ajuste Curto)",
+    "unit": "%"
+  },
+  "k7": {
+    "name": "LTFT (Ajuste Longo)",
+    "unit": "%"
+  },
+  "kff1201": {
+    "name": "Consumo Médio",
+    "unit": "km/l"
+  },
+  "kff1005": {
+    "name": "Longitude",
+    "unit": "°"
+  },
+  "kff1006": {
+    "name": "Latitude",
+    "unit": "°"
+  },
+  "kc": {
+    "name": "Rotação do motor",
+    "unit": "rpm"
+  },
+  "kd": {
+    "name": "Velocidade OBD",
+    "unit": "km/h"
+  },
+  "kb": {
+    "name": "Pressão no coletor (MAP)",
+    "unit": "kPa"
+  },
+  "k3": {
+    "name": "Estado do sistema de combustível",
+    "unit": null
+  },
+  "k44": {
+    "name": "Relação de equivalência comandada",
+    "unit": ""
+  },
+  "kff124d": {
+    "name": "Relação ar/combustível comandada (AFR)",
+    "unit": ":1"
+  }
 }

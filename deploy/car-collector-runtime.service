@@ -1,0 +1,23 @@
+[Unit]
+Description=Car Collector - Torque capture and diagnostic audit
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/srv/car-collector-runtime
+EnvironmentFile=/etc/car-collector/runtime.env
+ExecStart=/srv/car-collector-runtime/.venv/bin/uvicorn car_collector:app --host 127.0.0.1 --port 18088 --workers 1 --no-access-log
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/car-collector
+
+[Install]
+WantedBy=agt-operational.target multi-user.target
