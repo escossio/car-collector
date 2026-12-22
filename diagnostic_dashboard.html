@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Versa · Auditoria da coleta</title>
+<style>
+:root{--bg:#091421;--panel:#11243a;--line:#47617a;--ink:#f1f6fc;--muted:#c3d2e2;--blue:#8bc8ff;--green:#94e7c5;--amber:#ffdb91}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:1400px;margin:auto;padding:30px 24px 60px}h1{font-size:clamp(29px,4vw,43px);line-height:1.2;margin:8px 0 12px}h2{font-size:25px;margin:0 0 14px}h3{font-size:21px;margin:0}p{margin:0 0 12px}a{color:var(--blue)}button,select{font:inherit;min-height:48px;border:1px solid #6a89a6;border-radius:9px;background:#1b3650;color:var(--ink);padding:10px 14px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:4px}.muted{color:var(--muted)}.small{font-size:15px}.eyebrow{color:var(--blue);font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.top{display:flex;gap:20px;align-items:start;justify-content:space-between}.status{border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;padding:16px 18px;background:var(--panel);margin:22px 0}.status strong{font-size:22px;display:block}.status[data-state="receiving"]{border-left-color:var(--green)}.status[data-state="stale"],.status[data-state="error"]{border-left-color:var(--amber)}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card,.panel,.chart{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px}.card .value{display:block;font-size:32px;font-weight:750;font-variant-numeric:tabular-nums;margin-top:5px}.panel{margin-top:20px}.toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:7px;flex:1;min-width:220px}.field label{font-size:16px;color:var(--muted)}.field select{width:100%;max-width:100%}.links{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}th,td{text-align:left;border-bottom:1px solid var(--line);padding:12px 10px;vertical-align:top}th{color:var(--muted);white-space:nowrap}td.name{min-width:190px}td.pid{font-family:ui-monospace,monospace;color:var(--blue)}td.num{white-space:nowrap}tbody tr:last-child td{border-bottom:0}.priority{color:var(--green)}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:17px}.chart{min-width:0;padding:16px}.plot{width:100%;height:180px;display:block}.chart-readout{font-size:16px;color:var(--muted);min-height:26px}.empty{padding:30px 12px;text-align:center;color:var(--muted)}input[type=range]{width:100%;min-height:38px;accent-color:var(--blue)}.cursor-line{display:flex;gap:18px;flex-wrap:wrap;font-size:16px;margin-top:10px}.event{border-top:1px solid var(--line);padding:15px 0;overflow-wrap:anywhere}.event:first-child{border-top:0}.event p{margin:5px 0}.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:14px;color:var(--amber)}#error{color:var(--amber);white-space:pre-wrap;overflow-wrap:anywhere}#error:empty{display:none}details{margin-top:20px;border:1px solid var(--line);border-radius:12px;padding:17px}summary{cursor:pointer;font-weight:650}details p{margin-top:12px}footer{margin-top:30px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:15px}.timestamp{font-variant-numeric:tabular-nums}#export-progress{color:var(--muted);font-size:16px;min-height:24px;margin-top:10px}.hidden{display:none!important}@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.top{display:block}.top>div:last-child{margin-top:10px}}@media(max-width:620px){main{padding:22px 14px 40px}.charts{grid-template-columns:1fr}.card{padding:14px}.card .value{font-size:27px}.toolbar button{flex:1 1 auto}.field{flex:1 1 100%;min-width:0}.panel{padding:17px 13px}h2{font-size:23px}th,td{padding:11px 8px}.small{font-size:15px}}
+</style>
+<style>
+.small,.eyebrow,.field label,table,.chart-readout,.cursor-line,.pill,footer,#export-progress{font-size:18px}.signal-cards{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}.signal-cards .value{overflow-wrap:anywhere}.signal-cards h3{font-size:22px}.field-state{display:block;margin-top:5px;white-space:normal;max-width:330px;color:var(--muted)}.field-state[data-state="recent"]{color:var(--green)}.field-state[data-state="uninterpreted"],.field-state[data-state="invalid"],.field-state[data-state="clock"]{color:var(--amber)}.field-source{display:block;margin-top:5px;min-width:200px}.field-number{font-variant-numeric:tabular-nums;font-weight:700}#intake-coverage{margin-top:12px}@media(max-width:620px){.signal-cards{grid-template-columns:1fr}}
+</style>
+<style>
+#analysis-panel{border-top:4px solid var(--blue);overflow-wrap:anywhere;min-width:0}#analysis-panel button,#analysis-panel select{max-width:100%}#analysis-panel .toolbar{margin:16px 0}.analysis-views{display:flex;gap:10px;flex-wrap:wrap}.analysis-views button[aria-pressed="true"]{background:#2b5679;border-color:var(--blue);box-shadow:inset 0 -3px var(--blue)}.analysis-notice{border-left:4px solid var(--blue);padding:12px 14px;background:#0b1c2d;margin:12px 0}.analysis-notice[data-level="limitation"],#analysis-error{border-color:var(--amber);color:var(--amber)}#analysis-error:empty{display:none}.analysis-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.analysis-summary>div{border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}.analysis-summary strong{display:block;font-size:25px;font-variant-numeric:tabular-nums}.analysis-section{margin-top:24px}.analysis-section h3{margin-bottom:10px}.analysis-observation{border-left:3px solid var(--blue);padding:10px 14px;margin:12px 0;background:#0b1c2d}.analysis-observation[data-level="limitation"]{border-color:var(--amber)}.analysis-observation h4{font-size:20px;margin:0 0 6px}.analysis-observation p:last-child{margin:0}.analysis-measures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.analysis-measure{border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0}.analysis-measure dt{color:var(--muted)}.analysis-measure dd{margin:5px 0 0;font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}.analysis-table{table-layout:fixed}.analysis-table th{white-space:normal}.analysis-table th,.analysis-table td{overflow-wrap:anywhere}.analysis-table th:first-child{width:28%}.analysis-table caption{text-align:left;color:var(--muted);margin-bottom:10px}.analysis-low-n{display:block;color:var(--amber);margin-top:7px}.analysis-cursor-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}.analysis-cursor-controls>label{flex:1 1 240px}.analysis-cursor-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.analysis-cursor-times>span{min-width:0}.analysis-legend{display:flex;gap:10px 20px;flex-wrap:wrap;margin:14px 0}.analysis-key{display:inline-block;width:20px;height:14px;margin-right:8px;border:1px solid currentColor;vertical-align:middle}.analysis-key-event{background:#ff96b5}.analysis-key-stft{background:#84672c}.analysis-key-rpm{background:#4c667f}.analysis-key-gap{background:#5b6670}.analysis-key-cursor{background:#fff}.analysis-chart{min-width:0}.analysis-chart h4{font-size:21px;margin:0 0 8px}.analysis-chart-values{min-height:32px;font-variant-numeric:tabular-nums}.analysis-chart-values span{display:block}.analysis-plot{width:100%;height:190px;display:block;touch-action:pan-y}.analysis-axis{display:flex;justify-content:space-between;gap:18px;margin-top:6px;font-variant-numeric:tabular-nums}.analysis-axis>span{max-width:48%}.analysis-axis>span:last-child{text-align:right}.analysis-chart-scale{margin-top:8px;color:var(--muted)}#analysis-method p:last-child{margin-bottom:0}#analysis-panel [hidden]{display:none!important}
+@media(max-width:760px){.analysis-summary,.analysis-measures{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-cursor-times{grid-template-columns:1fr}.analysis-table,.analysis-table tbody,.analysis-table tr,.analysis-table td{display:block;width:100%}.analysis-table thead{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.analysis-table tr{border:1px solid var(--line);border-radius:10px;padding:10px;margin:12px 0}.analysis-table td{border:0;padding:6px 0}.analysis-table td::before{content:attr(data-label) ": ";color:var(--muted)}.analysis-table td:first-child{font-weight:700}.analysis-table td:first-child::before{content:""}}
+@media(max-width:420px){.analysis-summary,.analysis-measures{grid-template-columns:1fr}.analysis-views button,.analysis-cursor-controls button{flex:1 1 auto}.analysis-chart{padding:12px}.analysis-axis{flex-direction:column;gap:4px}.analysis-axis>span,.analysis-axis>span:last-child{max-width:100%;text-align:left}}
+.windows-panel{overflow-wrap:anywhere;min-width:0}.windows-panel .toolbar{margin:14px 0}.windows-panel button,.windows-panel select{max-width:100%}.windows-panel [hidden]{display:none!important}.windows-table th:first-child{width:19%}.windows-table tr[data-selected="true"]{background:#173a55;outline:2px solid var(--blue);outline-offset:-2px}.windows-table p{margin:4px 0 10px}.windows-table button{font-size:18px;width:100%;margin-top:10px}.windows-state{color:var(--blue)}.windows-limits{color:var(--amber)}#windows-error:empty{display:none}#windows-selected-detail{margin-top:14px}.windows-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.windows-detail-grid>p{min-width:0}#fields-scope{border-left:3px solid var(--blue);padding-left:12px}@media(max-width:1000px){.windows-table,.windows-table tbody,.windows-table tr,.windows-table td{display:block;width:100%}.windows-table thead{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.windows-table tr{border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0}.windows-table td{border:0;padding:7px 0}.windows-table td::before{content:attr(data-label) ": ";color:var(--muted)}.windows-table td:first-child::before{content:""}.windows-table td:first-child{font-weight:700}}@media(max-width:620px){.windows-detail-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><div class="eyebrow">Car Collector · Sessão diagnóstica</div><h1>Auditoria da coleta do Versa</h1><p class="muted">Confira o que chegou do Torque, a cobertura dos sinais e o horário de cada registro.</p></div><div class="small muted">Atualização a cada 3 segundos<br><span id="poll-time">Aguardando primeira consulta</span></div></header>
+<section class="status" id="status-box" data-state="waiting" aria-live="polite"><strong id="status-title">Consultando o servidor…</strong><span id="status-detail">Ainda não há confirmação de uma coleta nesta página.</span></section>
+<p id="error" role="alert"></p>
+<section class="cards" aria-label="Contadores do receptor"><div class="card"><span class="small muted">Requisições gravadas</span><span class="value" id="count-requests">—</span></div><div class="card"><span class="small muted">Amostras de telemetria</span><span class="value" id="count-samples">—</span></div><div class="card"><span class="small muted">Pacotes de metadados</span><span class="value" id="count-metadata">—</span></div><div class="card"><span class="small muted">Eventos recebidos</span><span class="value" id="count-events">—</span></div></section>
+<section class="panel"><div class="toolbar"><div class="field"><label for="session">Sessão para analisar</label><select id="session"><option value="">Mais recente disponível</option></select></div><button id="refresh" type="button">Atualizar agora</button><button id="pause" type="button">Pausar atualização</button><button id="export" type="button" disabled>Exportar sessão completa</button></div><div class="links"><a id="old-dashboard" href="dashboard/">Abrir painel cotidiano</a></div><p id="session-info" class="small muted" style="margin-top:14px">Nenhuma sessão confirmada ainda.</p><div id="export-progress" role="status" aria-live="polite"></div></section>
+<section class="panel windows-panel" id="windows-panel" aria-labelledby="windows-title">
+<h2 id="windows-title">Janelas de uso do motor</h2>
+<p class="muted">Uma sessão do Torque pode incluir coletas antes da partida e usos diferentes do motor. Os limites abaixo são identificados nos registros; não confirmam a posição da chave.</p>
+<div class="toolbar"><div class="field"><label for="usage-window">Recorte para gráficos e correlação</label><select id="usage-window"><option value="">Sessão completa</option></select></div><button id="windows-whole-session" type="button">Ver sessão completa</button></div>
+<p id="windows-status" role="status" aria-live="polite" class="muted">Aguardando uma sessão para listar as janelas.</p>
+<p id="windows-error" role="alert" class="analysis-notice windows-limits"></p>
+<p id="windows-scope" class="muted"></p>
+<p id="windows-uptime" class="muted">Tempo de funcionamento da ECU: aguardando cobertura da sessão.</p>
+<div id="windows-selected-detail" class="analysis-notice" hidden></div>
+<div id="windows-list"></div>
+<details><summary>Como interpretar as janelas</summary><p>O início da coleta, o primeiro RPM positivo e a parada indicada por RPM zero são horários diferentes. Coleta sem RPM positivo observado pode conter RPM zero ou valores de RPM ausentes.</p><p>Velocidade zero com RPM positivo não encerra uma janela. Uma interrupção nos dados pode delimitar um trecho incerto, mas não comprova que o motor foi desligado. O estado exibido descreve os últimos registros disponíveis.</p><p>A distância é uma estimativa pela velocidade OBD nos intervalos cobertos. Não equivale ao odômetro e não completa trechos sem dados. Duração observada e tempo com RPM positivo também são apresentados separadamente.</p><div id="windows-notes"></div><p id="windows-version" class="muted"></p></details>
+</section>
+<section class="panel" id="analysis-panel" aria-labelledby="analysis-title">
+<h2 id="analysis-title">Correlação automática</h2>
+<p class="muted">Compare os registros da sessão e os sinais próximos de um aviso do Torque. Coincidência no tempo não identifica a peça defeituosa.</p>
+<div class="analysis-views" role="group" aria-label="Visão da correlação"><button id="analysis-session-view" type="button" aria-pressed="true">Visão da sessão</button><button id="analysis-event-view" type="button" aria-pressed="false">Em torno do aviso</button></div>
+<div class="toolbar"><div class="field"><label for="analysis-event">Aviso para correlacionar</label><select id="analysis-event"><option value="">Automático · último aviso com código</option></select></div><button id="analysis-refresh" type="button">Atualizar análise</button><button id="analysis-export" type="button" disabled>Exportar análise JSON</button></div>
+<p id="analysis-status" role="status" aria-live="polite" class="muted">Aguardando uma sessão para analisar.</p>
+<p id="analysis-error" role="alert" class="analysis-notice"></p>
+<div id="analysis-content" hidden>
+<p id="analysis-scope" class="analysis-notice"></p>
+<div id="analysis-summary" class="analysis-summary"></div>
+<section id="analysis-event-section" class="analysis-section" hidden aria-labelledby="analysis-event-title"><h3 id="analysis-event-title">Aviso e registro próximo</h3><div id="analysis-event-description"></div><p id="analysis-window" class="muted"></p><p id="analysis-snapshot-note" class="muted"></p><dl id="analysis-snapshot" class="analysis-measures"></dl></section>
+<section class="analysis-section" aria-labelledby="analysis-observations-title"><h3 id="analysis-observations-title">Observações e limites</h3><div id="analysis-observations"></div></section>
+<section id="analysis-comparison-section" class="analysis-section" hidden aria-labelledby="analysis-comparison-title"><h3 id="analysis-comparison-title">Antes e depois do aviso</h3><p class="muted">Medianas dos 30 segundos de cada lado, apenas em registros com RPM maior que zero. A diferença não demonstra causa. Menos de 5 registros de um lado é sinalizado como pouca cobertura.</p><div id="analysis-comparison"></div></section>
+<details id="analysis-stats-details"><summary>Estatísticas com RPM maior que zero</summary><div id="analysis-stats"></div></details>
+<section class="analysis-section" aria-labelledby="analysis-charts-title"><h3 id="analysis-charts-title">Sinais no mesmo eixo de tempo</h3><p id="analysis-chart-note" class="muted"></p><div class="analysis-legend" aria-label="Legenda dos gráficos"><span><i class="analysis-key analysis-key-event" aria-hidden="true"></i>Aviso do Torque</span><span><i class="analysis-key analysis-key-stft" aria-hidden="true"></i>Trecho STFT igual a zero</span><span><i class="analysis-key analysis-key-rpm" aria-hidden="true"></i>Trecho RPM igual a zero</span><span><i class="analysis-key analysis-key-gap" aria-hidden="true"></i>Lacuna de registros</span><span><i class="analysis-key analysis-key-cursor" aria-hidden="true"></i>Cursor comum</span></div><p id="analysis-interval-summary" class="muted"></p>
+<div class="analysis-cursor-controls"><label for="analysis-cursor">Percorrer os pontos apresentados</label><button id="analysis-prev" type="button" aria-label="Ponto anterior" disabled>Anterior</button><button id="analysis-next" type="button" aria-label="Próximo ponto" disabled>Próximo</button><button id="analysis-go-event" type="button" disabled>Ir ao aviso</button></div><input id="analysis-cursor" type="range" min="0" max="0" value="0" step="1" disabled><div class="analysis-cursor-times"><span id="analysis-cursor-acquired">Aquisição: não observada</span><span id="analysis-cursor-received">Recebimento: não observado</span><span id="analysis-cursor-offset"></span></div><div id="analysis-charts" class="charts"></div></section>
+<details><summary>Cobertura usada nesta análise</summary><div id="analysis-coverage"></div></details>
+<details id="analysis-method"><summary>Critérios e alcance</summary><p>O registro mais próximo do aviso só é apresentado quando está a até 5 segundos dele. Esse registro vem do upload do Torque e não é o freeze-frame da ECU.</p><p>Os trechos STFT igual a zero exigem RPM maior que zero, ao menos 10 registros e duração de 9 segundos. É uma regra de observação da coleta, não um limite de diagnóstico do fabricante. Não determina malha aberta nem falha de sonda.</p><p>RPM igual a zero é o valor registrado; não prova que a chave foi retirada. Metadados, ausência de valores e valor zero são preservados como situações diferentes.</p><div id="analysis-notes"></div><p id="analysis-version" class="muted"></p></details>
+</div>
+</section>
+<section class="panel" aria-labelledby="torque-signals-title"><h2 id="torque-signals-title">Vácuo e vazão informados pelo Torque</h2><p class="small muted">A origem aparece em cada campo. Um valor calculado ou informado pelo aplicativo não comprova uma medição direta da ECU.</p><div id="torque-signals" class="cards signal-cards"><p class="muted">Aguardando a cobertura dos sinais.</p></div><p id="intake-coverage" class="small muted"></p></section>
+<section class="panel" aria-labelledby="fields-title"><h2 id="fields-title">Cobertura por sinal · sessão inteira</h2><p id="fields-scope" class="small muted">Contagens e metadados referem-se à sessão inteira. Os últimos valores vêm das amostras carregadas.</p><p class="small muted">A tabela inclui todos os campos recebidos ou descritos e as prioridades do diagnóstico. “Não recebido”, “somente metadados” e “recebido sem interpretação” são situações diferentes; nenhuma delas comprova que o veículo não suporta o sinal.</p><p class="small muted">Presença conta pacotes da sessão, não novas leituras da ECU. Zero recebido é preservado. “Histórico” indica valor fora da janela carregada ou com horário de aquisição há mais de 15 segundos; o horário vem do Torque.</p><p class="small muted">Valores privados e campos sem interpretação validada não são apresentados como medições. A fonte distingue os campos calculados pelo Torque e os sensores do celular.</p><p id="priority-missing" class="small muted"></p><p id="catalog-coverage" class="small muted"></p><div class="table-wrap"><table><thead><tr><th>PID</th><th>Interpretação</th><th>Unidade / origem</th><th>Presenças</th><th>Inválidos</th><th>Último valor / situação</th><th>Aquisição desse valor</th></tr></thead><tbody id="fields-body"><tr><td colspan="7">Aguardando dados do servidor.</td></tr></tbody></table></div></section>
+<section class="panel" aria-labelledby="charts-title"><h2 id="charts-title">Janela recente · sinais sincronizados</h2><p class="small muted" id="chart-note">Aguardando amostras. Os gráficos usam o horário original quando ele está disponível.</p><label class="small muted" for="cursor">Percorrer as amostras desta janela</label><input id="cursor" type="range" min="0" max="0" value="0" disabled><div class="cursor-line"><span id="cursor-acquired">Aquisição: não observada</span><span id="cursor-received">Recebimento: não observado</span></div><div id="charts" class="charts"></div></section>
+<section class="panel" aria-labelledby="events-title"><h2 id="events-title">Eventos recebidos do Torque</h2><p class="small muted">Um aviso ou marcador do aplicativo não é, por si só, um DTC confirmado. Esta página preserva a origem e não identifica a peça defeituosa.</p><div id="events"><p class="muted">Nenhum evento observado ainda.</p></div></section>
+<details><summary>Horários e limites da leitura</summary><p>Todos os horários são apresentados em America/Fortaleza, UTC−3. Aquisição é o horário informado pelo produtor; recebimento é quando o servidor gravou o pacote. Uploads atrasados não são tratados como leituras atuais do motor.</p><p>Os gráficos mostram apenas a janela recente. A exportação percorre todas as páginas da sessão e inclui os sinais liberados pela API, cobertura e eventos. Ela não inclui os dados brutos privados nem envia comandos ao veículo.</p><p>Ausências e valores inválidos interrompem as curvas. Metadados são mantidos separados da telemetria; não geram amostras de RPM zero. A presença de um sinal não comprova diagnóstico, pressão correta de combustível ou falha de um cilindro.</p></details>
+<footer>O vazamento de combustível já observado precisa estar corrigido e a vedação conferida antes de um teste com o veículo. Este painel acompanha dados; não certifica a condição mecânica para rodagem.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), N=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:3});
+const rootPath=location.pathname.replace(/diagnostico\/?$/,'');
+const BASE=new URL(rootPath.replace(/\/?$/,'/')+'api/diagnostics/',location.origin);
+$('old-dashboard').href=new URL(rootPath.replace(/\/?$/,'/')+'dashboard/',location.origin).href;
+const PRIORITIES=[['c','RPM'],['d','velocidade OBD'],['4','carga'],['6','STFT'],['7','LTFT'],['10','MAF'],['b','MAP'],['5','temperatura do motor'],['f','temperatura de admissão'],['11','borboleta'],['47','borboleta absoluta B'],['21','distância com MIL ligada'],['31','distância desde limpeza dos códigos'],['45','borboleta relativa'],['3','estado do combustível'],['1f','tempo de funcionamento da ECU']];
+const PNAME=Object.fromEntries(PRIORITIES), chartDefs=[{name:'Rotação',unit:'rpm',keys:['c']},{name:'Velocidade OBD',unit:'km/h',keys:['d']},{name:'Carga calculada',unit:'%',keys:['4']},{name:'Correções de combustível',unit:'%',keys:['6','7']},{name:'Massa de ar · MAF',unit:'g/s',keys:['10']},{name:'Temperatura do motor',unit:'°C',keys:['5']}];
+let sessionList=[],activeId=null,fieldRows=[],windowSamples=[],windowEvents=[],paused=false,busy=false,lastRefresh=0,loadVersion=0;
+function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e;}
+function finite(x){if(x===null||x===undefined||typeof x==='boolean'||(typeof x==='string'&&!x.trim()))return null;const n=Number(x);return Number.isFinite(n)?n:null;}
+function num(x){const n=finite(x);return n===null?'Não observado':N.format(n);}
+function first(o,...keys){for(const k of keys)if(o&&o[k]!==undefined&&o[k]!==null)return o[k];return null;}
+function millis(value){if(value===null||value===undefined||value==='')return null;const n=finite(value);if(n!==null)return Math.abs(n)<1e11?n*1000:n;if(typeof value==='string'){let v=value;if(/^\d{4}-\d\d-\d\d[T ]/.test(v)&&!/(Z|[+-]\d\d:?\d\d)$/i.test(v))v=v.replace(' ','T')+'Z';const d=Date.parse(v);return Number.isFinite(d)?d:null;}return null;}
+function fmt(value){const m=millis(value);return m===null?'Não observado':new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(m));}
+function canonical(value){const s=String(value??'').toLowerCase().replace(/^k/,'').replace(/^0x/,'');return /^[0-9a-f]+$/.test(s)?s.replace(/^0+(?=.)/,''):s;}
+function listOf(payload,key){if(Array.isArray(payload))return payload;for(const k of [key,'items','rows','data'])if(Array.isArray(payload?.[k]))return payload[k];return [];}
+async function api(path,params={}){const url=new URL(path,BASE);for(const [k,v]of Object.entries(params))if(v!==null&&v!==undefined&&v!=='')url.searchParams.set(k,String(v));const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);try{const res=await fetch(url,{credentials:'same-origin',cache:'no-store',signal:controller.signal,headers:{Accept:'application/json'}});if(!res.ok){const error=new Error('Consulta '+path+': HTTP '+res.status);error.status=res.status;throw error;}return await res.json();}finally{clearTimeout(timer);}}
+function sid(s){return String(first(s,'session_id','id','session_key','session')??'');}
+function acquired(s){return first(s,'sample_time','sample_time_ms','sample_time_utc','acquired_at','time')??first(s.data,'time','timestamp');}
+function received(s){return first(s,'received_at','received_time','received_time_utc','received_at_ms','ts_iso','ts');}
+function dataOf(s){return s.values||s.signals||s.data||s.parameters||s;}
+function pidValue(sample,pid){const d=dataOf(sample);for(const k of ['k'+pid,'k'+pid.padStart(2,'0'),pid,pid.padStart(2,'0')])if(Object.prototype.hasOwnProperty.call(d,k)){const v=d[k];return finite(v&&typeof v==='object'?first(v,'value','numeric_value','raw_value'):v);}return null;}
+function fieldPid(f){return canonical(first(f,'pid','key','field','canonical_pid','name'));}
+function fieldName(f){return first(f,'full_name','user_full_name','userFullName','label','description','name')||PNAME[fieldPid(f)]||'Nome não informado';}
+function fieldUnit(f){if(f.unit_status==='unit_ambiguous')return 'Unidade de distância não validada';if(f.unit_status==='gallon_unspecified')return 'mpg · tipo de galão não declarado';const unit=first(f,'unit'),raw=first(f,'default_unit','raw_unit','defaultUnit');if(f.semantic_valid===false)return raw===null?'Unidade não interpretada':(String(raw)||'Sem unidade')+' · interpretação pendente';if(unit!==null){if(raw!==null&&String(raw)!==String(unit))return (String(unit)||'Sem unidade')+' · normalizada; entrada '+(String(raw)||'sem unidade');return (String(unit)||'Sem unidade')+(raw===null?' · catálogo':'');}return 'Unidade não informada';}
+function fieldSource(f){const label=first(f,'source_label');if(label!==null&&String(label))return String(label);const labels={torque_reported:'Informado pelo Torque · método não declarado',torque_calculated:'Calculado pelo Torque',phone_sensor:'Sensor do celular',phone_gnss:'GNSS do celular'};return labels[f.source]||'Origem não classificada';}
+function fieldPresence(f){const direct=first(f,'sample_count','present','present_count','count','observations','seen_count');if(direct!==null)return direct;const valid=finite(f.numeric_count),invalid=finite(f.invalid_count);return valid===null&&invalid===null?null:(valid||0)+(invalid||0);}
+function fieldHasMetadata(f){return f.metadata_present===true||finite(f.metadata_count)>0||first(f,'default_unit','user_unit','defaultUnit','userUnit')!==null;}
+function sampleFieldValue(sample,f){if(f.values_available===false||f.semantic_valid!==true)return null;const metric=first(f,'metric');if(metric!==null&&sample.metrics&&Object.prototype.hasOwnProperty.call(sample.metrics,metric))return finite(sample.metrics[metric]);if(f.value_basis==='normalized'&&first(f,'default_unit','defaultUnit')===first(f,'unit'))return pidValue(sample,fieldPid(f));return null;}
+function fieldReading(f){
+  const presence=finite(fieldPresence(f)),numeric=finite(f.numeric_count),metadata=fieldHasMetadata(f),base={value:null,time:null,sample:null};
+  if(presence===0||presence===null)return {...base,state:metadata?'metadata':'absent',label:metadata?'Somente metadados · nenhum valor recebido':'Não recebido nesta sessão'};
+  if(f.unit_status==='unit_ambiguous')return {...base,state:'uninterpreted',label:'Identificado · unidade pendente'};
+  if(f.values_available===false)return {...base,state:'withheld',label:'Recebido · valor não liberado pela API'};
+  if(f.semantic_valid!==true)return {...base,state:'uninterpreted',label:finite(f.metadata_conflict_count)>0?'Recebido · metadados conflitantes':'Recebido · interpretação não validada'};
+  if(numeric===0)return {...base,state:'invalid',label:'Recebido · sem valor numérico válido'};
+  for(let i=windowSamples.length-1;i>=0;i--){const sample=windowSamples[i],value=sampleFieldValue(sample,f);if(value===null)continue;const time=acquired(sample),t=millis(time),age=t===null?null:Date.now()-t,result={value,time,sample};if(sample.clock_incoherent===true||age!==null&&age < -15000)return {...result,state:'clock',label:'Valor recebido · horário incoerente'};if(t===null)return {...result,state:'undated',label:'Valor recebido · aquisição não informada'};if(age>15000)return {...result,state:'historical',label:'Histórico · sem leitura recente'};return {...result,state:'recent',label:'Registro com horário recente'};}
+  return {...base,state:'historical',label:'Histórico · sem valor na janela carregada'};
+}
+function fieldValue(f){return fieldReading(f).value;}
+function latestFieldTime(f){return fieldReading(f).time;}
+function missingField(pid,name){return {pid:'k'+pid,name,sample_count:0,numeric_count:0,invalid_count:0,metadata_present:false};}
+function renderTorqueSignals(){const box=$('torque-signals');box.replaceChildren();const find=p=>fieldRows.find(f=>fieldPid(f)===p),flowCandidates=['ff125d','ff125a'].map(find).filter(Boolean),flow=flowCandidates.find(f=>fieldValue(f)!==null)||flowCandidates.find(f=>finite(fieldPresence(f))>0)||flowCandidates[0]||missingField('ff125d','Vazão de combustível');for(const [id,title,f]of [['boost','Vácuo / boost',find('ff1202')||missingField('ff1202','Vácuo / boost')],['fuel-flow','Vazão de combustível',flow]]){const reading=fieldReading(f),card=node('article',undefined,'card'),value=node('span',reading.value===null?'—':N.format(reading.value)+(f.unit?' '+f.unit:''),'value');card.id='signal-'+id;value.id='signal-'+id+'-value';card.append(node('h3',title),value);const state=node('p',reading.label,'field-state'),source=node('p',fieldSource(f),'small muted');state.dataset.state=reading.state;state.id='signal-'+id+'-state';source.id='signal-'+id+'-source';card.append(state,source,node('p',reading.time===null?'Aquisição de valor indisponível':'Aquisição: '+fmt(reading.time),'small muted'));box.append(card);}const notes=[['10','MAF'],['b','MAP']].map(([pid,name])=>{const reading=fieldReading(find(pid)||missingField(pid,name));return name+': '+reading.label.toLocaleLowerCase('pt-BR');});$('intake-coverage').textContent=notes.join('. ')+'.';}
+const metricByPid={c:'rpm',d:'obd_speed','4':'engine_load','6':'stft_b1','7':'ltft_b1','10':'maf_gs','5':'coolant_temp'};
+function chartValue(s,pid){if(s.metrics&&typeof s.metrics==='object')return finite(s.metrics[metricByPid[pid]]);return null;}
+function renderStatus(s){const counts=s.counts||s.counters||s;const mappings={'count-requests':['requests','request_count','total_requests'],'count-samples':['samples','sample_count','telemetry_count'],'count-metadata':['metadata','metadata_count','metadata_packets'],'count-events':['events','event_count']};for(const [id,keys]of Object.entries(mappings))$(id).textContent=num(first(counts,...keys));const last=first(s,'last_received_at','latest_received_at','last_received','last_request_at','last_seen','last_received_ts');const age=millis(last)===null?null:Math.max(0,(Date.now()-millis(last))/1000);const total=finite(first(counts,'requests','request_count','total_requests'));let state='waiting',title='Aguardando dados do Torque';if(age!==null&&age<=15){state='receiving';title='Recebendo pacotes';}else if(age!==null||total>0){state='stale';title='Sem pacotes recentes';}if(s.state==='receiving'||s.receiving===true){state='receiving';title='Recebendo pacotes';}$('status-box').dataset.state=state;$('status-title').textContent=title;$('status-detail').textContent=last!==null?'Último recebimento: '+fmt(last)+' · UTC−3. Recepção recente não comprova aquisição recente de todos os sensores.':'Servidor consultado; nenhum recebimento confirmado ainda.';}
+function renderSessions(payload){sessionList=listOf(payload,'sessions');const selected=$('session').value;const oldOptions=new Set([...$('session').options].map(o=>o.value));for(const s of sessionList){const id=sid(s);if(!id)continue;let opt=[...$('session').options].find(o=>o.value===id);if(!opt){opt=node('option');opt.value=id;$('session').append(opt);}const start=first(s,'first_sample_at','first_received_at','start_time','started_at','first_time');opt.textContent=(first(s,'label','profile_name','profile')||'Sessão')+' · '+(start?fmt(start):id.slice(0,14))+' · '+num(first(s,'samples','sample_count','telemetry_count'))+' amostras';oldOptions.delete(id);}for(const option of [...$('session').options])if(option.value&&oldOptions.has(option.value)&&option.value!==selected)option.remove();if(selected)$('session').value=selected;activeId=selected||(sessionList.length?sid(sessionList[0]):null);$('export').disabled=!activeId;const s=sessionList.find(x=>sid(x)===activeId);$('session-info').textContent=s?'Sessão selecionada · '+num(first(s,'samples','sample_count','telemetry_count'))+' amostras · primeira recepção '+fmt(first(s,'first_received_at','started_at','first_time'))+' · última recepção '+fmt(first(s,'last_received_at','last_seen','last_time')):'Nenhuma sessão confirmada ainda.';}
+function renderFields(payload){
+  let rows=listOf(payload,'fields');if(!rows.length&&payload?.fields&&typeof payload.fields==='object')rows=Object.entries(payload.fields).map(([pid,v])=>({pid,...v}));rows=[...rows];const receivedPids=new Set(rows.map(fieldPid));for(const [pid,name]of PRIORITIES)if(!receivedPids.has(pid))rows.push(missingField(pid,name));
+  const order=PRIORITIES.map(p=>p[0]).concat(['ff1202','ff125d','ff125a']);rows.sort((a,b)=>{const ai=order.indexOf(fieldPid(a)),bi=order.indexOf(fieldPid(b));return (ai<0?999:ai)-(bi<0?999:bi)||fieldPid(a).localeCompare(fieldPid(b));});fieldRows=rows;const body=$('fields-body');body.replaceChildren();
+  for(const f of rows){const tr=node('tr'),reading=fieldReading(f),unit=node('td',fieldUnit(f)),value=node('td'),state=node('span',reading.label,'field-state');unit.append(node('span',fieldSource(f),'field-source muted'));if(f.interpretation_note)unit.append(node('span',String(f.interpretation_note),'field-source muted'));state.dataset.state=reading.state;value.append(node('span',reading.value===null?'—':String(reading.value),'field-number'),state);tr.append(node('td','k'+fieldPid(f),'pid'),node('td',fieldName(f),'name'),unit,node('td',num(fieldPresence(f)),'num'),node('td',num(first(f,'invalid','invalid_count','non_numeric_count')),'num'),value,node('td',reading.time===null?(reading.state==='historical'?'Fora da janela carregada':'Sem horário de valor'):fmt(reading.time),'num'));body.append(tr);}
+  const received=rows.filter(f=>finite(fieldPresence(f))>0),interpreted=received.filter(f=>f.semantic_valid===true),pending=received.filter(f=>f.semantic_valid!==true),privateCount=finite(payload?.private_location_pid_count);$('catalog-coverage').textContent=interpreted.length+' campos recebidos com interpretação válida · '+pending.length+' com interpretação pendente'+(privateCount!==null?' · '+privateCount+' campos de localização mantidos privados':'')+'. Quantidades de campos não equivalem a sensores físicos.';
+  const missing=PRIORITIES.map(([pid,name])=>{const f=rows.find(row=>fieldPid(row)===pid);return finite(fieldPresence(f))>0?null:name+(fieldHasMetadata(f)?' (só metadados)':' (não recebido)');}).filter(Boolean);$('priority-missing').textContent=missing.length?'Prioridades sem valores enviados nesta sessão: '+missing.join(', ')+'.':'Todos os PIDs prioritários tiveram valores enviados; confira a interpretação e o horário de cada um.';renderTorqueSignals();renderScopeLabels();
+}
+function eventCategory(event){
+  const labels={torque_reported_dtc:'Código de avaria informado pelo Torque',torque_reported_pending_dtc:'Código pendente informado pelo Torque',torque_reported_trip:'Marcador de viagem do Torque',torque_reported_operating_temperature:'Temperatura operacional informada pelo Torque'};
+  return labels[event.kind]||'Aviso ainda não classificado';
+}
+function renderEvents(payload){
+  windowEvents=listOf(payload,'events');const box=$('events');box.replaceChildren();
+  if(!windowEvents.length){box.append(node('p',selectedWindowId()?'Nenhum evento observado nesta janela selecionada.':'Nenhum evento observado nesta sessão.','muted'));return;}
+  for(const e of [...windowEvents].sort((a,b)=>(millis(acquired(b))??millis(received(b))??0)-(millis(acquired(a))??millis(received(a))??0)).slice(0,80)){
+    const d=e.data||e,row=node('article',undefined,'event');row.append(node('span',eventCategory(e),'pill'));
+    row.append(node('p',first(e,'notice','text','message')??first(d,'notice','text','message')??'Evento sem texto informado'));
+    if(Array.isArray(e.reported_codes)&&e.reported_codes.length)row.append(node('p','Códigos reportados: '+e.reported_codes.join(', ')+'. Estado atual na ECU não confirmado por este upload.','small muted'));
+    row.append(node('p','Origem: Torque · aquisição '+fmt(acquired(e))+' · recebimento '+fmt(received(e)),'small muted'));box.append(row);
+  }
+}
+function svgNode(tag,attrs={},text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=String(text);return n;}
+function renderSamples(payload){const previous=Number($('cursor').value),follow=previous>=Number($('cursor').max);windowSamples=listOf(payload,'samples').sort((a,b)=>(millis(acquired(a))??Infinity)-(millis(acquired(b))??Infinity));$('cursor').max=String(Math.max(0,windowSamples.length-1));$('cursor').value=String(follow?Math.max(0,windowSamples.length-1):Math.min(previous,Math.max(0,windowSamples.length-1)));$('cursor').disabled=!windowSamples.length;const scope=selectedWindowId()?'da janela de uso selecionada':'da sessão';$('chart-note').textContent=windowSamples.length?'Últimas '+windowSamples.length+' amostras '+scope+'. Gráficos só incluem valores com horário original. “Exportar sessão completa” mantém todos os registros da sessão.':'Nenhuma amostra carregada '+scope+'.';drawCharts();}
+function drawCharts(){const box=$('charts'),cursor=windowSamples[Number($('cursor').value)];const globalTimes=windowSamples.map(s=>millis(acquired(s))).filter(t=>t!==null),globalStart=globalTimes.length?Math.min(...globalTimes):0,globalEnd=globalTimes.length?Math.max(globalStart+1,...globalTimes):1;$('cursor-acquired').textContent='Aquisição: '+fmt(cursor?acquired(cursor):null);$('cursor-received').textContent='Recebimento: '+fmt(cursor?received(cursor):null);box.replaceChildren();for(const def of chartDefs){const card=node('article',undefined,'chart');card.append(node('h3',def.name));const readout=def.keys.map(p=>(PNAME[p]||p)+': '+num(cursor?chartValue(cursor,p):null)+(cursor&&chartValue(cursor,p)!==null?' '+def.unit:''));card.append(node('p',readout.join(' · '),'chart-readout'));const points=windowSamples.map(s=>({t:millis(acquired(s)),s}));const usable=points.filter(p=>p.t!==null&&def.keys.some(k=>chartValue(p.s,k)!==null));if(!usable.length){card.append(node('div','Não observado com horário de aquisição.','empty'));box.append(card);continue;}const times=usable.map(p=>p.t),values=usable.flatMap(p=>def.keys.map(k=>chartValue(p.s,k)).filter(v=>v!==null));const t0=globalStart,t1=globalEnd;let y0=Math.min(...values),y1=Math.max(...values),pad=Math.max((y1-y0)*.12,Math.abs(y0)*.02,.1);y0-=pad;y1+=pad;if(['rpm','km/h','g/s'].includes(def.unit))y0=Math.max(0,y0);const W=560,H=180,L=52,R=12,T=12,B=28,X=t=>L+(t-t0)/(t1-t0)*(W-L-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);const svg=svgNode('svg',{viewBox:'0 0 '+W+' '+H,class:'plot',role:'img','aria-label':def.name+'. Consulte valores exatos no cursor e na tabela.'});for(let j=0;j<3;j++){const v=y0+(y1-y0)*j/2,y=Y(v);svg.append(svgNode('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:'#47617a','stroke-width':.6}));svg.append(svgNode('text',{x:L-7,y:y+4,'text-anchor':'end',fill:'#c3d2e2','font-size':13},N.format(v)));}def.keys.forEach((key,i)=>{let path='',prev=null;for(const p of points){const v=chartValue(p.s,key);if(p.t===null||v===null){prev=null;continue;}const breaks=!prev||p.t<=prev.t||p.t-prev.t>10000;path+=(breaks?'M':'L')+X(p.t).toFixed(2)+' '+Y(v).toFixed(2)+' ';prev=p;}svg.append(svgNode('path',{d:path,fill:'none',stroke:['#8bc8ff','#94e7c5'][i%2],'stroke-width':2.5}));});const ct=cursor?millis(acquired(cursor)):null;if(ct!==null&&ct>=t0&&ct<=t1)svg.append(svgNode('line',{x1:X(ct),x2:X(ct),y1:T,y2:H-B,stroke:'#ffdb91','stroke-dasharray':'4 4'}));svg.append(svgNode('text',{x:L,y:H-6,fill:'#c3d2e2','font-size':13},fmt(t0)));svg.append(svgNode('text',{x:W-R,y:H-6,'text-anchor':'end',fill:'#c3d2e2','font-size':13},fmt(t1)));card.append(svg);box.append(card);}}
+async function refresh(){
+  if(busy)return;busy=true;const version=++loadVersion;
+  try{
+    const [status,sessions]=await Promise.all([api('status'),api('sessions')]);if(version!==loadVersion)return;
+    renderStatus(status);renderSessions(sessions);switchAnalysisSession(activeId);void requestWindows(activeId);
+    if(!selectedWindowId())void requestAnalysis(activeId,analysisRevision());
+    if(activeId){
+      const id=activeId,selectedWindow=selectedWindowId();
+      if(selectedWindow){
+        const fields=await api('fields',{session_id:id});
+        if(id!==activeId||version!==loadVersion||selectedWindow!==selectedWindowId())return;renderFields(fields);
+      }else{
+        const [fields,samples,events]=await Promise.all([api('fields',{session_id:id}),api('sessions/'+encodeURIComponent(id)+'/samples',{limit:300,order:'desc'}),api('events',{session_id:id,limit:80,order:'desc'})]);
+        if(id!==activeId||version!==loadVersion||selectedWindowId())return;renderSamples(samples);renderFields(fields);renderEvents(events);
+      }
+    }else{renderFields({fields:[]});renderSamples({samples:[]});renderEvents({events:[]});}
+    lastRefresh=Date.now();$('poll-time').textContent='Consulta: '+fmt(lastRefresh)+' · UTC−3';$('error').textContent='';
+  }catch(error){if(version!==loadVersion)return;$('status-box').dataset.state='error';$('status-title').textContent='Não foi possível atualizar';$('status-detail').textContent='Os valores exibidos anteriormente foram preservados; não representam confirmação de recepção atual.';$('error').textContent=String(error.message||error);}
+  finally{if(version===loadVersion)busy=false;}
+}
+const windowSelections=new Map();
+const windowsState={sessionId:null,payload:null,version:0,busyKey:null,listKey:null};
+const WINDOW_KINDS={collection_only:'Coleta sem funcionamento observado',engine_use:'Uso do motor com RPM positivo observado'};
+const WINDOW_STATES={collecting:'Coleta sem RPM positivo observado',engine_running:'Último RPM observado positivo',stop_pending:'RPM zero observado; parada ainda não estabelecida',engine_stopped:'Parada indicada por RPM zero sustentado',signal_unknown:'Último estado de RPM indeterminado',ended_uncertain:'Limite encerrado sem confirmação de parada'};
+const WINDOW_START_REASONS={collection_start:'Primeiro registro disponível',rpm_restart:'RPM positivo após parada observada',uptime_reset:'Reinício indicado pelo tempo de funcionamento da ECU',gap_without_continuity:'Novo contexto após lacuna sem continuidade demonstrada'};
+const WINDOW_END_REASONS={rpm_zero_sustained:'RPM zero sustentado nos registros',uptime_reset:'Reinício indicado pelo tempo de funcionamento da ECU',gap_without_continuity:'Lacuna sem continuidade demonstrada; parada não confirmada'};
+const WINDOW_CONFIDENCE={observed:'Limite baseado nos valores observados',inferred:'Limite inferido dos registros',uncertain:'Limite incerto'};
+function selectedWindowId(id=activeId){return windowSelections.get(String(id))||'';}
+function selectedWindowItem(){return (windowsState.sessionId===activeId?windowsState.payload?.items:[])?.find(item=>String(item.id)===selectedWindowId())||null;}
+function windowAnalysisContext(id,index){return id&&index?{id,schema_version:index.schema_version,rule_version:index.rule_version,generated_at:index.generated_at,revision:index.revision,rules:index.rules,scope:index.scope,notes:index.notes}:null;}
+function windowDuration(value){
+  const n=finite(value);if(n===null||n<0)return 'Não disponível';
+  const hours=Math.floor(n/3600),minutes=Math.floor((n-hours*3600)/60),seconds=n-hours*3600-minutes*60,parts=[];
+  if(hours)parts.push(num(hours)+' h');if(minutes)parts.push(num(minutes)+' min');if(seconds||!parts.length)parts.push(num(seconds)+' s');return parts.join(' ');
+}
+function windowLabel(item){return fmt(item.start_at)+' · '+(item.kind==='collection_only'?'Coleta sem funcionamento observado':'RPM positivo observado');}
+function windowDistance(item){return finite(item.distance_km)===null?'Não disponível':num(item.distance_km)+' km · estimativa por velocidade OBD';}
+function renderScopeLabels(){
+  const scoped=Boolean(selectedWindowId());
+  $('fields-scope').textContent='Contagens e metadados referem-se à sessão inteira. '+(scoped?'Os últimos valores e os cards usam somente as amostras da janela de uso selecionada.':'Os últimos valores e os cards usam as amostras recentes da sessão.');
+  $('charts-title').textContent=scoped?'Janela de uso selecionada · sinais recentes':'Janela recente · sinais sincronizados';
+  $('events-title').textContent=scoped?'Eventos da janela de uso selecionada':'Eventos recebidos do Torque';
+  $('torque-signals-title').textContent=scoped?'Vácuo e vazão · janela de uso selecionada':'Vácuo e vazão informados pelo Torque';
+  $('analysis-session-view').textContent=scoped?'Visão da janela':'Visão da sessão';
+  const uptime=fieldRows.find(field=>fieldPid(field)==='1f'),present=finite(fieldPresence(uptime||{}));
+  let text='não recebido nesta sessão.';
+  if(present>0)text=finite(uptime.numeric_count)===0?'recebido, mas sem valor numérico válido nesta sessão.':'valores enviados nesta sessão; a evidência de cada limite aparece na lista.';
+  else if(uptime&&fieldHasMetadata(uptime))text='somente metadados; nenhum valor enviado nesta sessão.';
+  $('windows-uptime').textContent='Tempo de funcionamento da ECU (k1f): '+text;
+}
+function clearScopedTelemetry(){renderSamples({items:[]});renderEvents({items:[]});renderFields({items:fieldRows});}
+function switchWindowsSession(id){
+  if(windowsState.sessionId===id)return;windowsState.sessionId=id;windowsState.payload=null;windowsState.version++;windowsState.busyKey=null;windowsState.listKey=null;
+  const select=$('usage-window');select.replaceChildren();const whole=node('option','Sessão completa');whole.value='';select.append(whole);
+  const chosen=selectedWindowId(id);if(chosen){const option=node('option','Janela selecionada · aguardando índice');option.value=chosen;select.append(option);}
+  select.value=chosen;select.disabled=!id;$('windows-whole-session').disabled=!chosen;
+  $('windows-list').replaceChildren();$('windows-selected-detail').hidden=true;$('windows-scope').textContent='';$('windows-notes').replaceChildren();$('windows-version').textContent='';$('windows-error').textContent='';
+  $('windows-status').textContent=id?'Carregando as janelas desta sessão…':'Nenhuma sessão disponível para listar janelas.';renderScopeLabels();
+}
+function renderWindowDetail(item){
+  const box=$('windows-selected-detail');box.replaceChildren();box.hidden=!item;if(!item)return;
+  box.append(node('strong',WINDOW_KINDS[item.kind]||'Tipo de janela não informado'));
+  const grid=node('div',undefined,'windows-detail-grid');
+  grid.append(node('p','Início da coleta: '+fmt(item.start_at)+'. Última aquisição: '+fmt(item.last_acquired_at)+'.'),node('p','Primeiro RPM positivo: '+fmt(item.engine_started_at)+'. Parada indicada por RPM: '+fmt(item.engine_stopped_at)+'.'));
+  grid.append(node('p','Duração observada: '+windowDuration(item.duration_seconds)+'. Tempo com RPM positivo: '+windowDuration(item.engine_running_seconds)+'.'),node('p','Distância: '+windowDistance(item)+'. Cobertura: '+windowDuration(item.distance_covered_seconds)+'. Sem cobertura: '+windowDuration(item.uncovered_seconds)+'.'));
+  box.append(grid,node('p',WINDOW_STATES[item.status]||'Estado não informado','windows-state'),node('p',(WINDOW_CONFIDENCE[item.confidence]||'Evidência do limite não classificada')+'. '+(WINDOW_START_REASONS[item.start_reason]||'Início sem motivo informado')+'. '+(item.end_reason?(WINDOW_END_REASONS[item.end_reason]||'Motivo do limite final não classificado')+'.':'Sem limite final de uso estabelecido.')));
+  if(finite(item.post_stop_sample_count)>0)box.append(node('p',num(item.post_stop_sample_count)+' registros após a parada permanecem nesta janela como contexto; não ampliam duração operacional nem distância.','muted'));
+}
+function renderWindows(payload){
+  const selected=selectedWindowId(),items=(Array.isArray(payload.items)?[...payload.items]:[]).sort((a,b)=>(finite(b.start_at)??-Infinity)-(finite(a.start_at)??-Infinity));
+  const select=$('usage-window'),seen=new Set(['']);
+  for(const item of items){const id=String(item.id);seen.add(id);let option=[...select.options].find(option=>option.value===id);if(!option){option=node('option');option.value=id;select.append(option);}option.textContent=windowLabel(item);}
+  if(selected&&!seen.has(selected)){let option=[...select.options].find(option=>option.value===selected);if(!option){option=node('option');option.value=selected;select.append(option);}option.textContent='Janela selecionada · indisponível no índice atual';}
+  for(const option of [...select.options])if(!seen.has(option.value)&&option.value!==selected)option.remove();
+  select.value=selected;select.disabled=false;$('windows-whole-session').disabled=!selected;
+  $('windows-status').textContent=items.length?num(items.length)+' janelas identificadas nos registros. '+(selected?'A escolha manual foi preservada.':'Sessão completa selecionada.'):'Nenhuma janela com horário de aquisição utilizável foi identificada nesta sessão.';
+  const scope=payload.scope||{},parts=['Índice: '+num(scope.segmented_samples)+' de '+num(scope.total_samples)+' amostras; '+num(scope.segmented_events)+' de '+num(scope.total_events)+' avisos.'];
+  if(scope.truncated)parts.push('Índice recortado aos registros recentes; janelas fora desse recorte não foram removidas do banco.');
+  if(scope.events_truncated)parts.push('Há recorte da lista de avisos usada para identificar as janelas.');
+  if(finite(scope.unassigned_samples)>0||finite(scope.unassigned_events)>0)parts.push('Sem janela atribuída: '+num(scope.unassigned_samples)+' amostras e '+num(scope.unassigned_events)+' avisos.');
+  $('windows-scope').textContent=parts.join(' ');
+  const box=$('windows-list'),listKey=JSON.stringify([selected,items.map(item=>[String(item.id),item.revision])]);
+  if(windowsState.listKey!==listKey){
+  const focusedId=document.activeElement?.dataset?.windowId;let restoreFocus=null;box.replaceChildren();
+  if(items.length){
+    const rows=items.map(item=>{
+      const chosen=String(item.id)===selected,identity=node('div'),button=node('button',chosen?'Janela selecionada':'Selecionar janela');button.type='button';button.dataset.windowId=String(item.id);button.setAttribute('aria-pressed',String(chosen));button.addEventListener('click',()=>changeUsageWindow(String(item.id)));if(focusedId===String(item.id))restoreFocus=button;
+      identity.append(node('strong',WINDOW_KINDS[item.kind]||'Tipo não informado'),node('p',WINDOW_STATES[item.status]||'Estado não informado','windows-state'),button);
+      const times=node('div');times.append(node('p','Início: '+fmt(item.start_at)),node('p','Última aquisição: '+fmt(item.last_acquired_at)),node('p','Primeiro RPM positivo: '+fmt(item.engine_started_at)),node('p','Parada por RPM: '+fmt(item.engine_stopped_at)));
+      const duration=node('div');duration.append(node('p','Observada: '+windowDuration(item.duration_seconds)),node('p','Com RPM positivo: '+windowDuration(item.engine_running_seconds)),node('p','Em movimento: '+windowDuration(item.moving_seconds)),node('p','Parado com RPM positivo: '+windowDuration(item.stationary_running_seconds)));
+      const distance=node('div');distance.append(node('p',windowDistance(item)),node('p','Cobertura: '+windowDuration(item.distance_covered_seconds)),node('p','Sem cobertura: '+windowDuration(item.uncovered_seconds),finite(item.uncovered_seconds)>0?'windows-limits':'muted'));
+      const samples=node('div');samples.append(node('p','Total: '+num(item.sample_count)),node('p','RPM positivo: '+num(item.running_sample_count)),node('p','RPM zero: '+num(item.zero_sample_count)),node('p','RPM não observado: '+num(item.unknown_sample_count)),node('p','Após parada: '+num(item.post_stop_sample_count)));
+      const evidence=node('div');evidence.append(node('p',WINDOW_CONFIDENCE[item.confidence]||'Evidência não classificada'),node('p','Início: '+(WINDOW_START_REASONS[item.start_reason]||'Não informado')),node('p','Fim: '+(item.end_reason?(WINDOW_END_REASONS[item.end_reason]||'Não classificado'):'Não estabelecido')));for(const note of Array.isArray(item.notes)?item.notes:[])evidence.append(node('p',note,'muted'));
+      return [identity,times,duration,distance,samples,num(item.event_count),evidence];
+    });
+    const table=analysisTable(['Janela / estado','Horários observados','Duração','Distância estimada','Amostras','Avisos','Evidências dos limites'],rows);table.className+=' windows-table';
+    const body=table.children[table.children.length-1];items.forEach((item,index)=>{body.children[index].dataset.selected=String(String(item.id)===selected);});box.append(table);
+  }else box.append(node('p','Os dados continuam acessíveis pela opção Sessão completa. Ausência de janela não comprova ausência de funcionamento.','muted'));
+  windowsState.listKey=listKey;if(restoreFocus)restoreFocus.focus({preventScroll:true});
+  }
+  renderWindowDetail(items.find(item=>String(item.id)===selected)||null);
+  const notes=$('windows-notes');notes.replaceChildren();for(const note of Array.isArray(payload.notes)?payload.notes:[])notes.append(node('p',note));
+  $('windows-version').textContent='Índice gerado em '+fmt(payload.generated_at)+' · regras '+String(payload.rule_version||'não informadas')+'.';renderScopeLabels();
+}
+function markWindowUnavailable(message){
+  analysisState.version++;analysisState.busyKey=null;analysisState.payload=null;analysisState.loadedChoice=null;analysisState.revision=null;analysisState.windowContext=null;
+  $('analysis-panel').setAttribute('aria-busy','false');$('analysis-content').hidden=true;$('analysis-export').disabled=true;
+  $('windows-error').textContent=message;$('analysis-error').textContent=message;$('analysis-status').textContent='Seleção indisponível; nenhuma outra janela foi escolhida.';clearScopedTelemetry();
+}
+async function requestWindows(id=activeId){
+  switchWindowsSession(id);if(!id||windowsState.busyKey===id)return;
+  const version=++windowsState.version;windowsState.busyKey=id;
+  try{
+    const result=await api('sessions/'+encodeURIComponent(id)+'/windows');
+    if(version!==windowsState.version||id!==activeId)return;
+    if(result.schema_version!=='car-collector-windows-v1'||String(result.session_id)!==String(id))throw new Error('Índice incompatível com a sessão selecionada.');
+    windowsState.payload=result;renderWindows(result);$('windows-error').textContent='';
+    if(selectedWindowId()){
+      if(!selectedWindowItem()){markWindowUnavailable('A janela selecionada está indisponível no índice atual. Novas evidências podem reconstruir os limites, ou o índice pode estar recortado. Escolha uma janela disponível ou Sessão completa.');return;}
+      if(analysisState.payload&&analysisState.loadedChoice===analysisChoiceKey()&&analysisState.revision===analysisRevision()){
+        analysisState.payload.windows_scope=result.scope;analysisState.payload.selected_window=selectedWindowItem();
+        analysisState.windowContext=windowAnalysisContext(selectedWindowId(),result);renderAnalysisScope(analysisState.payload);
+      }
+      void requestAnalysis(id,analysisRevision());
+    }
+  }catch(error){if(version!==windowsState.version||id!==activeId)return;$('windows-error').textContent='Não foi possível atualizar as janelas: '+String(error.message||error)+'. A sessão completa e os dados já carregados continuam acessíveis.';}
+  finally{if(version===windowsState.version)windowsState.busyKey=null;}
+}
+function changeUsageWindow(value){
+  const chosen=String(value||'');if(!activeId||chosen===selectedWindowId())return;
+  windowSelections.set(String(activeId),chosen);loadVersion++;busy=false;resetAnalysisSelection();clearScopedTelemetry();
+  if(windowsState.payload)renderWindows(windowsState.payload);else $('usage-window').value=chosen;
+  $('windows-error').textContent='';
+  if(chosen&&selectedWindowItem())void requestAnalysis(activeId,analysisRevision(),true);
+  void refresh();
+}
+// These views consume only the server's projected windows and analysis.
+const ANALYSIS_METRICS=Object.fromEntries([
+  ['rpm','Rotação','rpm'],['obd_speed','Velocidade OBD','km/h'],['engine_load','Carga calculada','%'],['absolute_load','Carga absoluta','%'],['engine_runtime_seconds','Tempo de funcionamento informado pela ECU','s'],
+  ['stft_b1','STFT banco 1','%'],['ltft_b1','LTFT banco 1','%'],['maf_gs','Massa de ar MAF','g/s'],
+  ['stft_b2','STFT banco 2','%'],['ltft_b2','LTFT banco 2','%'],['fuel_trim_b1s1','Correção B1S1','%'],['fuel_trim_b1s2','Correção B1S2','%'],
+  ['map_kpa','Pressão MAP','kPa'],['coolant_temp','Temperatura do motor','°C'],['intake_temp','Temperatura da admissão','°C'],
+  ['ambient_temp','Temperatura ambiente','°C'],['barometric_pressure','Pressão barométrica','kPa'],['ignition_advance','Avanço de ignição','°'],['catalyst_temp_b1s1','Temperatura do catalisador B1S1','°C'],
+  ['throttle_absolute','Borboleta absoluta','%'],['throttle_relative','Borboleta relativa','%'],
+  ['throttle_absolute_b','Borboleta absoluta B','%'],['distance_mil_on_km','Distância percorrida com MIL ligada','km'],['distance_since_dtc_clear_km','Distância desde a limpeza dos códigos','km'],
+  ['battery_voltage','Tensão da ECU','V'],['adapter_voltage','Tensão do adaptador OBD','V'],
+  ['o2_b1s1_voltage','Sonda B1S1 · tensão','V'],['o2_b1s2_voltage','Sonda B1S2 · tensão','V'],
+  ['fuel_system_status','Estado do combustível · código','code'],['equivalence_ratio','Lambda comandado','ratio'],
+  ['equivalence_ratio_measured_b1s1','Razão de equivalência B1S1','ratio'],['afr_measured_b1s1','AFR informado B1S1',':1'],['afr_commanded','AFR comandado apresentado pelo Torque',':1'],
+  ['torque_boost_vacuum_psi','Vácuo / boost informado pelo Torque','psi'],
+  ['torque_fuel_flow_l_h','Vazão estimada pelo Torque','L/h'],['torque_fuel_flow_cc_min','Vazão estimada pelo Torque','cc/min'],
+  ['torque_economy_instant_km_l','Rendimento instantâneo calculado pelo Torque','km/L'],['torque_economy_long_term_km_l','Rendimento médio calculado pelo Torque','km/L'],
+  ['torque_fuel_remaining_calculated_pct','Combustível restante calculado pelo Torque','%'],['torque_fuel_used_trip_l','Combustível usado calculado pelo Torque','L'],
+  ['phone_acceleration_x_g','Aceleração do celular · X','g'],['phone_acceleration_y_g','Aceleração do celular · Y','g'],['phone_acceleration_z_g','Aceleração do celular · Z','g'],['phone_acceleration_total_g','Aceleração do celular · total','g'],
+  ['phone_gps_accuracy_m','Precisão GPS do celular · sem coordenadas','m'],['torque_wheel_power_hp','Potência estimada nas rodas pelo Torque','hp'],['torque_wheel_power_kw','Potência estimada nas rodas pelo Torque','kW']
+].map(([key,label,unit])=>[key,{label,unit}]));
+const ANALYSIS_CHARTS=[
+  {title:'Rotação',keys:['rpm'],unit:'rpm'},
+  {title:'Velocidade OBD',keys:['obd_speed'],unit:'km/h'},
+  {title:'Carga calculada',keys:['engine_load'],unit:'%'},
+  {title:'Correções de combustível',keys:['stft_b1','ltft_b1'],unit:'%'},
+  {title:'Temperaturas',keys:['coolant_temp','intake_temp'],unit:'°C'},
+  {title:'Tensões · ECU e adaptador',keys:['battery_voltage','adapter_voltage'],unit:'V'}
+];
+const analysisPreferences=new Map();
+const analysisState={sessionId:null,payload:null,version:0,busyKey:null,revision:null,loadedChoice:null,windowContext:null,
+  view:'session',points:[],extent:[0,1],eventTime:null,cursor:{key:'',id:null,t:null,index:0,manual:false},charts:[]};
+function analysisPreference(id=analysisState.sessionId){
+  const key=JSON.stringify([String(id),selectedWindowId(id)]);
+  if(!analysisPreferences.has(key))analysisPreferences.set(key,{eventId:'',view:null});
+  return analysisPreferences.get(key);
+}
+function analysisEventTime(event){
+  if(!event||event.clock_incoherent===true)return null;
+  const t=millis(first(event,'acquired_at','sample_time'));
+  return t===null?null:t/1000;
+}
+function analysisValue(value,unit){const v=finite(value);return v===null?'Não observado':N.format(v)+(unit&&unit!=='ratio'?' '+unit:'');}
+function analysisSigned(value,unit='s'){const v=finite(value);return v===null?'Não observado':(v>0?'+':'')+N.format(v)+(unit?' '+unit:'');}
+function analysisChoiceKey(id=analysisState.sessionId){return JSON.stringify([String(id),selectedWindowId(id),analysisPreference(id).eventId]);}
+function analysisRevision(){
+  if(selectedWindowId())return JSON.stringify([selectedWindowId(),selectedWindowItem()?.revision??null]);
+  const s=sessionList.find(item=>sid(item)===activeId)||{};
+  // Session request_count includes metadata packets; global traffic is unrelated.
+  return JSON.stringify([s.sample_count,s.event_count,s.request_count,s.last_received_at]);
+}
+function resetAnalysisSelection(){
+  analysisState.payload=null;analysisState.version++;analysisState.busyKey=null;
+  analysisState.revision=null;analysisState.loadedChoice=null;analysisState.windowContext=null;analysisState.points=[];analysisState.cursor.key='';
+  $('analysis-content').hidden=true;$('analysis-export').disabled=true;$('analysis-error').textContent='';
+  $('analysis-status').textContent=activeId?'Carregando a análise do recorte selecionado…':'Nenhuma sessão disponível para analisar.';
+  const pref=analysisPreference(),select=$('analysis-event');select.replaceChildren();
+  const auto=node('option','Automático · último aviso com código');auto.value='';select.append(auto);
+  if(pref.eventId){const opt=node('option','Aviso #'+pref.eventId+' · seleção preservada');opt.value=pref.eventId;select.append(opt);}
+  select.value=pref.eventId;select.disabled=!activeId;renderScopeLabels();
+}
+function switchAnalysisSession(id){
+  switchWindowsSession(id);if(analysisState.sessionId===id)return;
+  analysisState.sessionId=id;resetAnalysisSelection();fieldRows=[];clearScopedTelemetry();
+}
+async function requestAnalysis(id=activeId,revision=null,force=false){
+  switchAnalysisSession(id);if(!id){$('analysis-status').textContent='Nenhuma sessão disponível para analisar.';$('analysis-event').disabled=true;return;}
+  const pref=analysisPreference(id),choice=analysisChoiceKey(id),eventId=pref.eventId,windowId=selectedWindowId(id),effectiveRevision=revision??analysisRevision();
+  if(!force&&analysisState.busyKey===choice)return;
+  if(!force&&analysisState.payload&&analysisState.loadedChoice===choice&&analysisState.revision===effectiveRevision&&!$('analysis-error').textContent)return;
+  const version=++analysisState.version;analysisState.busyKey=choice;
+  $('analysis-panel').setAttribute('aria-busy','true');
+  if(analysisState.loadedChoice!==choice){$('analysis-content').hidden=true;$('analysis-export').disabled=true;$('analysis-status').textContent='Carregando a análise selecionada…';}
+  try{
+    const result=await api('sessions/'+encodeURIComponent(id)+'/analysis',{event_id:eventId||undefined,window_id:windowId||undefined});
+    if(version!==analysisState.version||id!==activeId||choice!==analysisChoiceKey(id))return;
+    if(result.schema_version!=='car-collector-analysis-v1'||String(result.session_id)!==String(id))throw new Error('Resposta da análise incompatível com a sessão selecionada.');
+    if(String(result.window_id||'')!==windowId||windowId&&(String(result.selected_window?.id)!==windowId||!Array.isArray(result.recent_samples)))throw new Error('Resposta da análise incompatível com a janela selecionada.');
+    if(eventId&&String(result.selected_event_id)!==eventId)throw new Error('O servidor não retornou o aviso escolhido.');
+    analysisState.payload=result;analysisState.loadedChoice=choice;analysisState.revision=effectiveRevision;
+    const index=windowsState.sessionId===id?windowsState.payload:null;
+    analysisState.windowContext=windowAnalysisContext(windowId,index);
+    renderAnalysis(result);$('analysis-error').textContent='';$('analysis-status').textContent='Análise disponível. Os horários abaixo são de aquisição.';
+    if(windowId){renderSamples({items:result.recent_samples});renderEvents({items:result.events});renderFields({items:fieldRows});}
+  }catch(error){
+    if(version!==analysisState.version||id!==activeId)return;
+    if(windowId&&error.status===404){markWindowUnavailable('A janela ou o aviso selecionado não está disponível neste recorte. Os limites podem ter sido reconstruídos. A seleção foi mantida; escolha um aviso válido, outra janela ou Sessão completa.');return;}
+    $('analysis-error').textContent='A análise não foi atualizada: '+String(error.message||error)+'. A atualização dos dados recebidos continua independente.';
+    $('analysis-status').textContent=analysisState.loadedChoice===choice?'A análise anterior desta seleção foi preservada; confira o horário de geração.':'Análise indisponível para esta seleção.';
+  }finally{
+    if(version===analysisState.version){analysisState.busyKey=null;$('analysis-panel').setAttribute('aria-busy','false');}
+  }
+}
+function analysisEventLabel(event){
+  const codes=Array.isArray(event.reported_codes)?event.reported_codes.join(', '):'';
+  const time=analysisEventTime(event);
+  return (time===null?'Aquisição não utilizável':fmt(time))+' · '+eventCategory(event)+(codes?' · '+codes:'')+' · #'+event.id;
+}
+function renderAnalysisEvents(payload){
+  const select=$('analysis-event'),pref=analysisPreference(),seen=new Set(['']);
+  const events=Array.isArray(payload.events)?[...payload.events].reverse():[];
+  const chosen=payload.selected_event?.event;
+  if(chosen&&!events.some(event=>String(event.id)===String(chosen.id)))events.unshift(chosen);
+  for(const event of events){
+    if(event.id===undefined||event.id===null)continue;const id=String(event.id);seen.add(id);
+    let option=[...select.options].find(o=>o.value===id);if(!option){option=node('option');option.value=id;select.append(option);}
+    option.textContent=analysisEventLabel(event);
+  }
+  for(const option of [...select.options])if(!seen.has(option.value)&&option.value!==pref.eventId)option.remove();
+  select.value=pref.eventId;select.disabled=false;
+}
+function analysisTable(headers,rows,caption){
+  const table=node('table',undefined,'analysis-table');table.setAttribute('role','table');
+  if(caption)table.append(node('caption',caption));
+  const head=node('thead'),tr=node('tr');tr.setAttribute('role','row');
+  headers.forEach(text=>{const th=node('th',text);th.scope='col';th.setAttribute('role','columnheader');tr.append(th);});head.append(tr);table.append(head);
+  const body=node('tbody');
+  rows.forEach(values=>{const row=node('tr');row.setAttribute('role','row');values.forEach((value,i)=>{const td=node('td');td.dataset.label=headers[i];td.setAttribute('role','cell');if(value&&typeof value==='object'&&value.nodeType)td.append(value);else td.textContent=String(value??'Não observado');row.append(td);});body.append(row);});
+  table.append(body);return table;
+}
+function renderAnalysisSummary(view,payload){
+  const box=$('analysis-summary');box.replaceChildren();if(!view)return;let items;
+  if(analysisState.view==='session'){
+    const c=view?.counts||{};items=[['Registros analisados',num(c.total)],['Com RPM maior que zero',num(c.running)],['Com RPM igual a zero',num(c.rpm_zero)],['RPM não observado',num(c.rpm_unknown)],['Sem horário utilizável',num(view?.quality?.untimed_count)],['Relógio incoerente',num(view?.quality?.incoherent_count)]];
+  }else{
+    items=[['Registros na janela',num(view?.window?.sample_count)],['Registro próximo ao aviso',view?.nearest_sample?analysisSigned(view.nearest_sample.delta_seconds):'Não observado'],['Limite final da janela',finite(view?.window?.requested_end)===null?'Não determinado':view?.window?.post_window_complete===true?'Alcançado':'Ainda não alcançado']];
+  }
+  for(const [label,value]of items){const item=node('div');item.append(node('span',label,'muted'),node('strong',value));box.append(item);}
+}
+function renderAnalysisEvent(view){
+  const section=$('analysis-event-section');section.hidden=analysisState.view!=='event';if(section.hidden)return;
+  const description=$('analysis-event-description'),snapshot=$('analysis-snapshot');description.replaceChildren();snapshot.replaceChildren();
+  $('analysis-window').textContent='';$('analysis-snapshot-note').textContent='';
+  if(!view){description.append(node('p',(selectedWindowId()?'Nenhum aviso disponível nesta janela.':'Nenhum aviso disponível nesta sessão.')+' Isso não informa se a ECU está sem falhas.','analysis-notice'));return;}
+  const event=view.event||{};description.append(node('span',eventCategory(event),'pill'),node('p',event.message||'Aviso enviado pelo Torque'));
+  if(Array.isArray(event.reported_codes)&&event.reported_codes.length)description.append(node('p','Código citado pelo Torque: '+event.reported_codes.join(', ')+'. Estado na ECU não confirmado por este upload.','muted'));
+  description.append(node('p','Aquisição do aviso: '+fmt(view.time)+' · recebimento: '+fmt(event.received_at),'muted'));
+  const statuses={no_acquisition_time:'O aviso não tem horário de aquisição utilizável; não foi alinhado pelo recebimento.',incoherent_clock:'O relógio do aviso está incoerente; a correlação temporal foi suspensa.',no_nearby_samples:'Não há registros utilizáveis próximos desse aviso.'};
+  if(statuses[view.status])description.append(node('p',statuses[view.status],'analysis-notice'));
+  const w=view.window||{},notes=[];
+  if(finite(w.requested_start)!==null&&finite(w.requested_end)!==null)notes.push('Janela solicitada: '+fmt(w.requested_start)+' a '+fmt(w.requested_end)+'.');
+  if(finite(w.observed_start)!==null)notes.push('Registros observados: '+fmt(w.observed_start)+' a '+fmt(w.observed_end)+'.');
+  if(finite(w.requested_end)!==null)notes.push(w.post_window_complete===true?'A sessão alcançou o fim da janela posterior; isso não comprova ausência de lacunas.':'A janela posterior está parcial; a sessão ainda não alcançou seu limite final.');
+  if(w.truncated===true)notes.push('Há recorte de registros na janela do aviso.');$('analysis-window').textContent=notes.join(' ');
+  const near=view.nearest_sample;
+  if(!near){$('analysis-snapshot-note').textContent='Registro próximo não disponível a até 5 segundos do aviso. Nenhum valor foi preenchido como zero.';return;}
+  const state={rpm_positive:'RPM maior que zero',rpm_zero:'RPM igual a zero registrado',unknown:'RPM não observado'}[near.engine_state]||'Estado de RPM não informado';
+  $('analysis-snapshot-note').textContent='Registro do upload, não freeze-frame da ECU. Aquisição '+fmt(near.acquired_at)+' ('+analysisSigned(near.delta_seconds)+' do aviso); recebimento '+fmt(near.received_at)+'. '+state+'.';
+  const required=['rpm','obd_speed','engine_load','stft_b1','ltft_b1','maf_gs','map_kpa','coolant_temp','intake_temp','throttle_absolute','battery_voltage','adapter_voltage'];
+  const extra=Object.keys(ANALYSIS_METRICS).filter(key=>!required.includes(key)&&finite(near.metrics?.[key])!==null);
+  for(const key of required.concat(extra)){const def=ANALYSIS_METRICS[key],item=node('div',undefined,'analysis-measure');item.dataset.metric=key;item.append(node('dt',def.label),node('dd',analysisValue(near.metrics?.[key],def.unit)));snapshot.append(item);}
+}
+function renderAnalysisObservations(view){
+  const box=$('analysis-observations');box.replaceChildren();const observations=Array.isArray(view?.observations)?view.observations:[];
+  if(!observations.length){box.append(node('p','Sem observações automáticas disponíveis para esta seleção. Isso não é uma conclusão sobre a condição do motor.','muted'));return;}
+  for(const item of observations){const article=node('article',undefined,'analysis-observation');article.dataset.level=item.level==='limitation'?'limitation':'observation';article.append(node('h4',(item.level==='limitation'?'Limite · ':'')+(item.title||'Observação')),node('p',item.text||''));box.append(article);}
+}
+function renderAnalysisComparison(view){
+  const section=$('analysis-comparison-section'),box=$('analysis-comparison');section.hidden=analysisState.view!=='event';box.replaceChildren();
+  if(section.hidden)return;const comparison=Array.isArray(view?.comparison)?view.comparison:[];
+  const rows=comparison.filter(row=>ANALYSIS_METRICS[row.metric]).map(row=>{
+    const def=ANALYSIS_METRICS[row.metric],nBefore=finite(row.before_n),nAfter=finite(row.after_n),label=node('span',row.label||def.label);
+    if(nBefore!==null&&nAfter!==null&&(nBefore<5||nAfter<5))label.append(node('span','Pouca cobertura: menos de 5 registros de um lado.','analysis-low-n'));
+    return [label,analysisValue(row.before_median,row.unit||def.unit)+' · n='+num(nBefore),analysisValue(row.after_median,row.unit||def.unit)+' · n='+num(nAfter),finite(row.delta_median)===null?'Não calculada':analysisSigned(row.delta_median,row.unit||def.unit)];
+  });
+  if(!rows.length){box.append(node('p','Comparação não disponível nesta seleção.','muted'));return;}
+  box.append(analysisTable(['Sinal','Antes · mediana','Depois · mediana','Diferença das medianas'],rows));
+}
+function renderAnalysisStats(view){
+  const details=$('analysis-stats-details'),box=$('analysis-stats');details.hidden=analysisState.view!=='session';box.replaceChildren();if(details.hidden)return;
+  const stats=view?.running_stats||{},rows=Object.entries(ANALYSIS_METRICS).filter(([key])=>stats[key]).map(([key,def])=>[def.label,num(stats[key].n),analysisValue(stats[key].min,def.unit),analysisValue(stats[key].median,def.unit),analysisValue(stats[key].max,def.unit)]);
+  if(rows.length)box.append(analysisTable(['Sinal','Registros','Mínimo','Mediana','Máximo'],rows,'Estatísticas do conjunto analisado, antes de resumir os pontos dos gráficos.'));
+  else box.append(node('p','Sem estatísticas disponíveis com RPM maior que zero.','muted'));
+}
+function renderAnalysisCoverage(view){
+  const box=$('analysis-coverage');box.replaceChildren();const states={received:'Recebido',metadata_only:'Somente metadados',absent:'Não recebido',uninterpreted:'Recebido sem interpretação validada'};
+  const rows=(Array.isArray(view?.coverage)?view.coverage:[]).map(f=>[f.label||ANALYSIS_METRICS[f.metric]?.label||f.metric,states[f.state]||'Situação não informada',f.unit||'Sem unidade informada',num(f.sample_count),num(f.valid_count)]);
+  if(rows.length)box.append(analysisTable(['Sinal','Situação','Unidade','Presenças','Válidos'],rows,'Cobertura do conjunto selecionado; ausência não significa falta de suporte do veículo.'));
+  else box.append(node('p','Cobertura não disponível nesta seleção.','muted'));
+}
+function renderAnalysisScope(payload){
+  const scope=payload.scope||{},isEvent=analysisState.view==='event';
+  const scoped=Boolean(selectedWindowId()),scopeParts=[(scoped?'Janela selecionada: ':'Sessão: ')+num(scope.analyzed_samples)+' de '+num(scope.total_samples)+' registros analisados.'];
+  if(scope.truncated===true)scopeParts.push((scoped?'Análise da janela recortada: ':'Sessão recortada: ')+'até os últimos '+num(scope.sample_limit)+' registros por aquisição. A janela do aviso é consultada separadamente.');
+  if(scope.events_truncated===true)scopeParts.push('Lista de avisos recortada: '+num(scope.returned_events)+' de '+num(scope.total_events)+'. A janela do aviso selecionado é consultada separadamente.');
+  if(scoped)scopeParts.push('Gráficos, avisos e comparação temporal limitados aos membros desta janela de uso.');
+  if(payload.windows_scope?.truncated)scopeParts.push('O índice de janelas foi recortado aos registros recentes.');
+  if(!scope.total_samples)scopeParts.push('Nenhuma amostra de telemetria registrada '+(scoped?'nesta janela.':'nesta sessão.'));
+  if(!isEvent&&payload.session?.time?.start!==null&&payload.session?.time?.start!==undefined)scopeParts.push('Período analisado: '+fmt(payload.session.time.start)+' a '+fmt(payload.session.time.end)+'.');
+  $('analysis-scope').textContent=scopeParts.join(' ');$('analysis-scope').dataset.level=scope.truncated||scope.events_truncated||payload.windows_scope?.truncated?'limitation':'observation';renderScopeLabels();
+}
+function renderAnalysis(payload){
+  renderAnalysisEvents(payload);const pref=analysisPreference();analysisState.view=pref.view||(payload.selected_event?'event':'session');
+  const isEvent=analysisState.view==='event',view=isEvent?payload.selected_event:payload.session;
+  $('analysis-session-view').setAttribute('aria-pressed',String(!isEvent));$('analysis-event-view').setAttribute('aria-pressed',String(isEvent));
+  $('analysis-content').hidden=false;$('analysis-export').disabled=false;renderAnalysisScope(payload);
+  renderAnalysisSummary(view,payload);renderAnalysisEvent(view);renderAnalysisObservations(view);renderAnalysisComparison(view);renderAnalysisStats(view);renderAnalysisCoverage(view);
+  const notes=$('analysis-notes');notes.replaceChildren();for(const text of Array.isArray(payload.notes)?payload.notes:[])notes.append(node('p',text));
+  $('analysis-version').textContent='Gerada em '+fmt(payload.generated_at)+' · regras '+String(payload.rule_version||'não informadas')+'. A exportação conserva esta versão da análise.';
+  renderAnalysisCharts(view,payload);
+}
+function analysisNearestIndex(points,t){
+  if(!points.length)return 0;let best=0,distance=Infinity;
+  points.forEach((point,i)=>{const delta=Math.abs(point.t-t);if(delta<distance){best=i;distance=delta;}});return best;
+}
+function renderAnalysisCharts(view,payload){
+  const chart=view?.chart||{},points=(Array.isArray(chart.points)?chart.points:[]).filter(p=>finite(p.t)!==null).map(p=>({...p,t:finite(p.t)})).sort((a,b)=>a.t-b.t);
+  analysisState.points=points;analysisState.eventTime=finite(payload.selected_event?.time);
+  if(payload.selected_event?.status==='incoherent_clock'||payload.selected_event?.status==='no_acquisition_time')analysisState.eventTime=null;
+  const times=points.map(p=>p.t),t0=times.length?Math.min(...times):0,t1=times.length?Math.max(t0+1,...times):1;
+  analysisState.extent=[t0,t1];const cursorKey=analysisState.sessionId+'|'+selectedWindowId()+'|'+analysisState.view+'|'+(analysisState.view==='event'?String(payload.selected_event_id):'');
+  const cursor=analysisState.cursor;if(cursor.key!==cursorKey){cursor.key=cursorKey;cursor.manual=false;cursor.id=null;cursor.t=null;}
+  let index=points.length-1;
+  if(cursor.manual){const matching=points.findIndex(p=>String(p.id)===String(cursor.id));index=matching>=0?matching:analysisNearestIndex(points,cursor.t??t1);}
+  else if(analysisState.view==='event'&&analysisState.eventTime!==null)index=analysisNearestIndex(points,analysisState.eventTime);
+  cursor.index=Math.max(0,index);
+  const slider=$('analysis-cursor');slider.max=String(Math.max(0,points.length-1));slider.value=String(cursor.index);slider.disabled=!points.length;
+  const chartNotes=points.length?[num(chart.point_count??points.length)+' pontos apresentados de '+num(chart.source_count)+' registros com horário utilizável.']:['Nenhum ponto com horário de aquisição utilizável nesta seleção.'];
+  if(chart.downsampled===true)chartNotes.push('Pontos visuais resumidos; estatísticas usam o conjunto original.');
+  chartNotes.push('Todos os gráficos usam o mesmo intervalo. Curvas não atravessam ausências nem interrupções sinalizadas.');
+  $('analysis-chart-note').textContent=chartNotes.join(' ');
+  const intervals=Array.isArray(view?.intervals)?view.intervals:[],counts={stft_zero:0,rpm_zero:0,gap:0};intervals.forEach(i=>{if(Object.prototype.hasOwnProperty.call(counts,i.kind))counts[i.kind]++;});
+  $('analysis-interval-summary').textContent='Trechos na seleção: STFT zero '+num(counts.stft_zero)+' · RPM zero '+num(counts.rpm_zero)+' · lacunas '+num(counts.gap)+'.';
+  const box=$('analysis-charts');box.replaceChildren();analysisState.charts=[];
+  const defs=[...ANALYSIS_CHARTS];if(points.some(p=>finite(p.metrics?.o2_b1s1_voltage)!==null||finite(p.metrics?.o2_b1s2_voltage)!==null))defs.push({title:'Sondas · tensões informadas',keys:['o2_b1s1_voltage','o2_b1s2_voltage'],unit:'V'});
+  for(const def of [{title:'Massa de ar · MAF',keys:['maf_gs'],unit:'g/s'},{title:'Posições absolutas da borboleta',keys:['throttle_absolute','throttle_absolute_b'],unit:'%'},{title:'Distâncias acumuladas pela ECU · não indicam MIL atual',keys:['distance_mil_on_km','distance_since_dtc_clear_km'],unit:'km'}])if(points.some(p=>def.keys.some(k=>finite(p.metrics?.[k])!==null)))defs.push(def);
+  const W=640,H=190,L=8,R=8,T=10,B=10,X=t=>L+(t-t0)/(t1-t0)*(W-L-R);
+  const bandPaths={stft_zero:'',rpm_zero:'',gap:''};
+  for(const interval of intervals){const start=finite(interval.start),end=finite(interval.end);if(start===null||end===null||end<t0||start>t1||end<start||!Object.prototype.hasOwnProperty.call(bandPaths,interval.kind))continue;const x=X(Math.max(t0,start)),width=Math.max(1,X(Math.min(t1,end))-x);bandPaths[interval.kind]+='M'+x.toFixed(2)+' '+T+'h'+width.toFixed(2)+'v'+(H-T-B)+'h-'+width.toFixed(2)+'Z ';}
+  const events=Array.isArray(payload.events)?[...payload.events]:[];const selected=payload.selected_event?.event;if(selected&&!events.some(e=>String(e.id)===String(selected.id)))events.push(selected);
+  for(const def of defs){
+    const card=node('article',undefined,'chart analysis-chart'),readout=node('div',undefined,'analysis-chart-values');card.append(node('h4',def.title),readout);
+    const values=points.flatMap(p=>def.keys.map(k=>finite(p.metrics?.[k])).filter(v=>v!==null));
+    if(!values.length){card.append(node('p','Sinal não observado com horário utilizável.','empty'));box.append(card);analysisState.charts.push({def,readout,line:null});continue;}
+    let min=Math.min(...values),max=Math.max(...values),pad=Math.max((max-min)*.1,Math.abs(min)*.02,.1),y0=min-pad,y1=max+pad;
+    const Y=value=>T+(y1-value)/(y1-y0)*(H-T-B),svg=svgNode('svg',{viewBox:'0 0 '+W+' '+H,class:'analysis-plot',role:'img','aria-label':def.title+'. Mesmo eixo temporal dos demais gráficos. Valores exatos no cursor.'});
+    for(const [kind,color]of [['gap','#5b6670'],['rpm_zero','#4c667f'],['stft_zero','#84672c']])if(bandPaths[kind])svg.append(svgNode('path',{d:bandPaths[kind],fill:color,'fill-opacity':.5,'data-interval-kind':kind}));
+    for(let j=0;j<3;j++){const y=T+(H-T-B)*j/2;svg.append(svgNode('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:'#6d859b','stroke-width':.7}));}
+    for(const event of events){const t=analysisEventTime(event);if(t===null||t<t0||t>t1)continue;svg.append(svgNode('line',{x1:X(t),x2:X(t),y1:T,y2:H-B,stroke:'#ff96b5','stroke-width':String(event.id)===String(payload.selected_event_id)?3:1.7,'stroke-dasharray':'5 4','data-event-id':event.id}));}
+    def.keys.forEach((key,i)=>{let path='',previous=null;for(const p of points){const value=finite(p.metrics?.[key]);if(value===null){previous=null;continue;}const move=!previous||p.break_before===true||p.t<=previous.t;path+=(move?'M':'L')+X(p.t).toFixed(2)+' '+Y(value).toFixed(2)+' ';previous=p;}svg.append(svgNode('path',{d:path,fill:'none',stroke:i===0?'#8bc8ff':'#94e7c5','stroke-width':3,'stroke-dasharray':i?'7 3':'none','data-metric':key}));});
+    const line=svgNode('line',{x1:L,x2:L,y1:T,y2:H-B,stroke:'#ffffff','stroke-width':2.5,'data-cursor':'true'});svg.append(line);card.append(svg);
+    const axis=node('div',undefined,'analysis-axis');axis.append(node('span','Início: '+fmt(t0)),node('span','Fim: '+fmt(t1)));card.append(axis,node('p','Faixa dos valores: '+analysisValue(min,def.unit)+' a '+analysisValue(max,def.unit)+'.','analysis-chart-scale'));
+    box.append(card);analysisState.charts.push({def,readout,line,X});
+  }
+  updateAnalysisCursor(false);
+}
+function updateAnalysisCursor(manual=true){
+  const points=analysisState.points,slider=$('analysis-cursor'),index=Math.max(0,Math.min(points.length-1,Number(slider.value)||0)),point=points[index],cursor=analysisState.cursor;
+  cursor.index=index;if(manual)cursor.manual=true;if(point){cursor.id=point.id;cursor.t=point.t;}
+  $('analysis-prev').disabled=!point||index===0;$('analysis-next').disabled=!point||index>=points.length-1;$('analysis-go-event').disabled=!point||analysisState.eventTime===null;
+  $('analysis-cursor-acquired').textContent='Aquisição: '+fmt(point?.t);$('analysis-cursor-received').textContent='Recebimento: '+fmt(point?.received_at);
+  $('analysis-cursor-offset').textContent=point&&analysisState.eventTime!==null?'Em relação ao aviso selecionado: '+analysisSigned(point.t-analysisState.eventTime):'';
+  slider.setAttribute('aria-valuetext',point?'Aquisição '+fmt(point.t)+(analysisState.eventTime===null?'':', '+analysisSigned(point.t-analysisState.eventTime)+' do aviso'):'Sem pontos disponíveis');
+  for(const chart of analysisState.charts){chart.readout.replaceChildren();chart.def.keys.forEach((key,i)=>{const def=ANALYSIS_METRICS[key],span=node('span',(chart.def.keys.length>1?(i?'Tracejado · ':'Contínuo · '):'')+def.label+': '+analysisValue(point?.metrics?.[key],def.unit));chart.readout.append(span);});if(chart.line&&point){const x=chart.X(point.t);chart.line.setAttribute('x1',x);chart.line.setAttribute('x2',x);}}
+}
+function changeAnalysisView(view){analysisPreference().view=view;if(analysisState.payload&&analysisState.loadedChoice===analysisChoiceKey())renderAnalysis(analysisState.payload);}
+function exportAnalysis(){
+  const payload=analysisState.payload;if(!payload||analysisState.loadedChoice!==analysisChoiceKey()||analysisState.sessionId!==activeId)return;
+  const data={format:'car-collector-analysis-export-v1',exported_at:new Date().toISOString(),displayed_view:analysisState.view,analysis:payload};
+  if(analysisState.windowContext)data.window_selection=analysisState.windowContext;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=node('a');a.href=url;a.download='versa-correlacao-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('analysis-status').textContent='Análise exibida exportada com regras, estatísticas e pontos projetados. Não inclui payloads brutos privados.';
+}
+async function collectPages(path,key,params,progress){let after=0,out=[],guard=new Set();while(true){const result=await api(path,{...params,limit:1000,after,order:'asc'}),rows=listOf(result,key);out.push(...rows);progress(out.length);if(result.has_more!==true)break;const next=finite(result.next_after);if(!rows.length||next===null||next<=after||guard.has(next))throw new Error('Paginação inválida; exportação interrompida para evitar perda ou repetição.');guard.add(next);after=next;}return out;}
+async function exportSession(){if(!activeId)return;const id=activeId;$('export').disabled=true;try{const fields=await api('fields',{session_id:id});const samples=await collectPages('sessions/'+encodeURIComponent(id)+'/samples','samples',{},n=>$('export-progress').textContent='Exportando '+N.format(n)+' amostras…');const events=await collectPages('events','events',{session_id:id},n=>$('export-progress').textContent=N.format(samples.length)+' amostras · '+N.format(n)+' eventos…');const payload={format:'car-collector-diagnostic-export-v1',exported_at:new Date().toISOString(),session:sessionList.find(s=>sid(s)===id)||{session_id:id},fields,samples,events,notes:['Esta exportação contém sinais liberados pela API pública e cobertura; payloads brutos e metadados livres permanecem armazenados privadamente.','Eventos do Torque não equivalem automaticamente a DTCs confirmados.','Exportação obtida durante a coleta pode receber novas amostras após a última página.']};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})),a=node('a');a.href=url;a.download='versa-sessao-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('export-progress').textContent='Exportação concluída: '+N.format(samples.length)+' amostras e '+N.format(events.length)+' eventos.';}catch(error){$('export-progress').textContent='Exportação não concluída: '+String(error.message||error);}finally{$('export').disabled=!activeId;}}
+$('session').addEventListener('change',()=>{activeId=$('session').value||null;switchAnalysisSession(activeId);loadVersion++;busy=false;refresh();});
+$('usage-window').addEventListener('change',()=>changeUsageWindow($('usage-window').value));
+$('windows-whole-session').addEventListener('click',()=>changeUsageWindow(''));
+$('refresh').addEventListener('click',refresh);
+$('pause').addEventListener('click',()=>{paused=!paused;$('pause').textContent=paused?'Retomar atualização':'Pausar atualização';if(!paused)refresh();});
+$('export').addEventListener('click',exportSession);$('cursor').addEventListener('input',drawCharts);
+$('analysis-session-view').addEventListener('click',()=>changeAnalysisView('session'));
+$('analysis-event-view').addEventListener('click',()=>changeAnalysisView('event'));
+$('analysis-event').addEventListener('change',()=>{const pref=analysisPreference();pref.eventId=$('analysis-event').value;pref.view='event';void requestAnalysis(activeId,null,true);});
+$('analysis-refresh').addEventListener('click',()=>{void requestAnalysis(activeId,null,true);});
+$('analysis-export').addEventListener('click',exportAnalysis);
+$('analysis-cursor').addEventListener('input',()=>updateAnalysisCursor(true));
+$('analysis-prev').addEventListener('click',()=>{$('analysis-cursor').value=String(Math.max(0,Number($('analysis-cursor').value)-1));updateAnalysisCursor(true);});
+$('analysis-next').addEventListener('click',()=>{$('analysis-cursor').value=String(Math.min(Number($('analysis-cursor').max),Number($('analysis-cursor').value)+1));updateAnalysisCursor(true);});
+$('analysis-go-event').addEventListener('click',()=>{if(analysisState.eventTime!==null){$('analysis-cursor').value=String(analysisNearestIndex(analysisState.points,analysisState.eventTime));updateAnalysisCursor(true);}});
+setInterval(()=>{if(!paused&&!document.hidden)refresh();},3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!paused)refresh();});refresh();
+</script>
+</body>
+</html>
